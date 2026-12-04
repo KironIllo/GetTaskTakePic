@@ -9,11 +9,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -28,11 +31,20 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.kironillo.presentation.R
+import com.kironillo.presentation.ui.components.CelebrationOverlay
 import com.kironillo.presentation.ui.components.PrimaryButton
 import com.kironillo.presentation.viewmodel.ReviewUiState
 import com.kironillo.presentation.viewmodel.ReviewViewModel
@@ -49,6 +61,14 @@ fun ReviewScreen(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
+    val haptic = LocalHapticFeedback.current
+    val passed = (uiState as? ReviewUiState.Success)?.result?.passed == true
+    val photoReadError = stringResource(R.string.review_photo_read_error)
+    val genericError = stringResource(R.string.review_generic_error)
+
+    LaunchedEffect(passed) {
+        if (passed) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
 
     val photoResult by produceState<Result<Bitmap>?>(
         initialValue = null,
@@ -65,14 +85,12 @@ fun ReviewScreen(
                                 BitmapFactory.decodeStream(it)
                             }
                         }
-                    decoded ?: error("Не удалось прочитать фотографию")
+                    decoded ?: error(photoReadError)
                 }
             }
     }
     val bitmap = photoResult?.getOrNull()
 
-    // По макету экран проверки открывается сразу после выбора фотографии.
-    // Поэтому отправляем её автоматически, когда Bitmap уже прочитан.
     LaunchedEffect(taskId, photoUri, photoResult) {
         if (bitmap != null && uiState is ReviewUiState.Idle) {
             viewModel.submitPhoto(
@@ -84,35 +102,34 @@ fun ReviewScreen(
 
     Scaffold { innerPadding ->
         Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
+            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 24.dp, vertical = 16.dp),
+            contentAlignment = Alignment.TopCenter,
         ) {
             Column(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxHeight().widthIn(max = 720.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                 ) {
+                    val closeDescription = stringResource(R.string.cd_close)
                     TextButton(
                         onClick = onBack,
-                        modifier = Modifier.width(48.dp),
+                        modifier =
+                            Modifier
+                                .width(48.dp)
+                                .heightIn(min = 48.dp)
+                                .semantics { contentDescription = closeDescription },
                     ) {
-                        Text("×", style = MaterialTheme.typography.headlineMedium)
+                        Text("×", modifier = Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.headlineMedium)
                     }
                 }
 
                 when {
                     photoResult == null -> {
                         Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f),
+                            modifier = Modifier.fillMaxWidth().weight(1f),
                             contentAlignment = Alignment.Center,
                         ) {
                             CircularProgressIndicator()
@@ -121,14 +138,11 @@ fun ReviewScreen(
 
                     bitmap == null -> {
                         Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f),
+                            modifier = Modifier.fillMaxWidth().weight(1f),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                "Не удалось загрузить фотографию",
+                                stringResource(R.string.review_photo_load_error),
                                 textAlign = TextAlign.Center,
                             )
                         }
@@ -137,11 +151,8 @@ fun ReviewScreen(
                     else -> {
                         Image(
                             bitmap = bitmap!!.asImageBitmap(),
-                            contentDescription = "Выбранная фотография",
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f),
+                            contentDescription = stringResource(R.string.cd_selected_photo),
+                            modifier = Modifier.fillMaxWidth().weight(1f),
                             contentScale = ContentScale.Fit,
                         )
                     }
@@ -154,33 +165,38 @@ fun ReviewScreen(
                     ReviewUiState.Loading,
                     is ReviewUiState.Processing,
                     -> {
-                        CircularProgressIndicator(
-                            modifier = Modifier.padding(20.dp),
-                        )
+                        CircularProgressIndicator(modifier = Modifier.padding(20.dp))
                         Text(
-                            "Задание проверяется",
+                            stringResource(R.string.review_checking),
                             style = MaterialTheme.typography.titleLarge,
                             textAlign = TextAlign.Center,
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             if (state is ReviewUiState.Loading) {
-                                "Отправляем фотографию..."
+                                stringResource(R.string.review_uploading)
                             } else {
-                                "Подождите ... ..."
+                                stringResource(R.string.review_waiting)
                             },
                             style = MaterialTheme.typography.bodyLarge,
+                            textAlign = TextAlign.Center,
                         )
                     }
 
                     is ReviewUiState.Success -> {
                         Text(
                             if (state.result.passed == true) {
-                                "Задание выполнено!"
+                                stringResource(R.string.review_success)
                             } else {
-                                "Задание не пройдено"
+                                stringResource(R.string.review_failed)
                             },
                             style = MaterialTheme.typography.titleLarge,
+                            color =
+                                if (state.result.passed == true) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
                             textAlign = TextAlign.Center,
                         )
                         state.result.feedback?.let {
@@ -189,33 +205,45 @@ fun ReviewScreen(
                         }
                         state.result.confidence?.let {
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text("Уверенность: ${(it * 100).toInt()}%")
+                            Text(stringResource(R.string.review_confidence, (it * 100).toInt()))
+                        }
+                        if (state.result.passed == true) {
+                            state.currentStreak?.takeIf { it > 0 }?.let { streak ->
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    pluralStringResource(R.plurals.home_streak_days, streak, streak),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
                         }
                         Spacer(modifier = Modifier.height(20.dp))
                         PrimaryButton(
-                            text = "На главный экран",
+                            text = stringResource(R.string.action_go_home),
                             onClick = onGoHome,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(56.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                         )
                     }
 
                     is ReviewUiState.Error -> {
-                        // Диалог ошибки выводится ниже поверх экрана.
                         Spacer(modifier = Modifier.height(24.dp))
                     }
                 }
             }
 
+            if (passed) {
+                CelebrationOverlay(Modifier.fillMaxSize())
+            }
+
             if (photoResult?.isFailure == true) {
                 AlertDialog(
                     onDismissRequest = onBack,
-                    title = { Text("Неудача") },
-                    text = { Text("Не удалось загрузить выбранную фотографию") },
+                    title = { Text(stringResource(R.string.task_failure_title)) },
+                    text = { Text(stringResource(R.string.review_photo_load_error_dialog)) },
                     confirmButton = {
-                        TextButton(onClick = onBack) { Text("Закрыть") }
+                        TextButton(onClick = onBack) {
+                            Text(stringResource(R.string.action_close))
+                        }
                     },
                 )
             }
@@ -224,13 +252,9 @@ fun ReviewScreen(
                 val error = (uiState as ReviewUiState.Error).message
                 AlertDialog(
                     onDismissRequest = onBack,
-                    title = { Text("Неудача") },
+                    title = { Text(stringResource(R.string.task_failure_title)) },
                     text = {
-                        Text(
-                            error.ifBlank {
-                                "Во время проверки что-то пошло не так, сорян"
-                            },
-                        )
+                        Text(error.ifBlank { genericError })
                     },
                     confirmButton = {
                         TextButton(
@@ -241,12 +265,12 @@ fun ReviewScreen(
                                 )
                             },
                         ) {
-                            Text("Повторить")
+                            Text(stringResource(R.string.action_retry))
                         }
                     },
                     dismissButton = {
                         TextButton(onClick = onBack) {
-                            Text("Закрыть")
+                            Text(stringResource(R.string.action_close))
                         }
                     },
                 )

@@ -16,6 +16,7 @@ sealed class DomainError {
     data object Unauthorized : DomainError()
     data object NotFound : DomainError()
     data object Validation : DomainError()
+    data object Conflict : DomainError()
     data object Unknown : DomainError()
     data object Timeout : DomainError()
 }

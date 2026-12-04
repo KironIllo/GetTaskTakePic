@@ -13,6 +13,7 @@ sealed interface ReviewUiState {
 
     data class Success(
         val result: SubmissionResult,
+        val currentStreak: Int? = null,
     ) : ReviewUiState
 
     data class Error(

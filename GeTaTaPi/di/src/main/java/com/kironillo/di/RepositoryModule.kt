@@ -3,9 +3,11 @@ package com.kironillo.di
 import com.kironillo.data.remote.auth.AuthRepositoryImpl
 import com.kironillo.data.repository.SettingsRepositoryImpl
 import com.kironillo.data.repository.TaskRepositoryImpl
+import com.kironillo.data.repository.UserStatisticsRepositoryImpl
 import com.kironillo.domain.repository.AuthRepository
 import com.kironillo.domain.repository.SettingsRepository
 import com.kironillo.domain.repository.TaskRepository
+import com.kironillo.domain.repository.UserStatisticsRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -33,4 +35,10 @@ abstract class RepositoryModule {
     abstract fun bindAuthRepository(
         implementation: AuthRepositoryImpl,
     ): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindUserStatisticsRepository(
+        implementation: UserStatisticsRepositoryImpl,
+    ): UserStatisticsRepository
 }

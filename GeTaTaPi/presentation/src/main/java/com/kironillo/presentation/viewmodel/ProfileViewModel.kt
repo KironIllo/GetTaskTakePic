@@ -17,7 +17,7 @@ class ProfileViewModel
         private val logoutUseCase: LogoutUseCase,
         private val authRepository: AuthRepository,
     ) : ViewModel() {
-        private val _userId = MutableStateFlow("Загрузка...")
+        private val _userId = MutableStateFlow("")
         val userId = _userId.asStateFlow()
 
         private val _isLoggingOut = MutableStateFlow(false)

@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.kironillo.domain.model.Task
 import com.kironillo.domain.model.TaskDifficulty
 import com.kironillo.domain.model.Topic
+import com.kironillo.domain.model.UserStatistics
 import com.kironillo.domain.result.DomainResult
 import com.kironillo.domain.usecase.auth.LogoutUseCase
+import com.kironillo.domain.usecase.statistics.GetUserStatisticsUseCase
 import com.kironillo.domain.usecase.task.CreateTaskUseCase
 import com.kironillo.domain.usecase.task.GetTasksUseCase
 import com.kironillo.domain.usecase.task.GetTopicsUseCase
@@ -25,6 +27,7 @@ class HomeViewModel
         private val getTasksUseCase: GetTasksUseCase,
         private val createTaskUseCase: CreateTaskUseCase,
         private val getTopicsUseCase: GetTopicsUseCase,
+        private val getUserStatisticsUseCase: GetUserStatisticsUseCase,
         private val logoutUseCase: LogoutUseCase,
     ) : ViewModel() {
         private var lastLoadAttemptAt = 0L
@@ -46,10 +49,13 @@ class HomeViewModel
         val logoutError: StateFlow<String?> = _logoutError.asStateFlow()
         private val _isLoggingOut = MutableStateFlow(false)
         val isLoggingOut: StateFlow<Boolean> = _isLoggingOut.asStateFlow()
+        private val _statistics = MutableStateFlow<UserStatistics?>(null)
+        val statistics: StateFlow<UserStatistics?> = _statistics.asStateFlow()
 
         init {
             loadTopics()
             loadTasks()
+            loadStatistics()
         }
 
         fun loadTopics() =
@@ -99,7 +105,17 @@ class HomeViewModel
 
         fun loadTasks() = loadTasks(showLoading = true)
 
+        fun loadStatistics() {
+            viewModelScope.launch {
+                when (val result = getUserStatisticsUseCase()) {
+                    is DomainResult.Success -> _statistics.value = result.data
+                    is DomainResult.Error -> Unit
+                }
+            }
+        }
+
         fun refreshTasks() {
+            loadStatistics()
             val now = System.currentTimeMillis()
             if (now - lastLoadAttemptAt < REFRESH_INTERVAL_MS) return
             loadTasks(showLoading = _uiState.value !is HomeUiState.Content && _uiState.value != HomeUiState.Empty)

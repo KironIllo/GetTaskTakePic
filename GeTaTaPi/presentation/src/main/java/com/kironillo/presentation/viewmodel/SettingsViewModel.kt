@@ -14,6 +14,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+enum class GeolocationIssue {
+    PERMISSION,
+    GPS,
+}
+
 data class SettingsUiState(
     val isLoading: Boolean = true,
     val geolocationEnabled: Boolean = false,
@@ -71,11 +76,11 @@ class SettingsViewModel
             return permission == PermissionStatus.GRANTED && locationProvider.isSystemLocationEnabled()
         }
 
-        fun geolocationUnavailableReason(): String? {
+        fun geolocationUnavailableReason(): GeolocationIssue? {
             val permission = permissionRepository.getPermissionStatus(PermissionType.LOCATION)
             return when {
-                permission != PermissionStatus.GRANTED -> "Нужно разрешение на местоположение"
-                !locationProvider.isSystemLocationEnabled() -> "Включите GPS в настройках телефона"
+                permission != PermissionStatus.GRANTED -> GeolocationIssue.PERMISSION
+                !locationProvider.isSystemLocationEnabled() -> GeolocationIssue.GPS
                 else -> null
             }
         }

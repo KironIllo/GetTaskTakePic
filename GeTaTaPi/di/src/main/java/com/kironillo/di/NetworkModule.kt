@@ -2,6 +2,7 @@ package com.kironillo.di
 
 import com.kironillo.data.remote.NetworkErrorHandler
 import com.kironillo.data.remote.RetrofitClient
+import com.kironillo.data.remote.StatisticsApi
 import com.kironillo.data.remote.StorageApi
 import com.kironillo.data.remote.SubmissionApi
 import com.kironillo.data.remote.TaskApi
@@ -79,6 +80,11 @@ object NetworkModule {
     @Singleton
     fun provideSubmissionApi(retrofit: Retrofit): SubmissionApi =
         retrofit.create(SubmissionApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideStatisticsApi(retrofit: Retrofit): StatisticsApi =
+        retrofit.create(StatisticsApi::class.java)
 
     @Provides
     @Singleton

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -11,9 +12,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.kironillo.presentation.R
 import com.kironillo.presentation.ui.theme.GeTaTaPiTheme
 
 /**
@@ -24,7 +27,7 @@ fun ErrorState(
     message: String,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    retryLabel: String = "Повторить",
+    retryLabel: String? = null,
 ) {
     Column(
         modifier = modifier.fillMaxWidth().padding(vertical = 16.dp),
@@ -37,7 +40,10 @@ fun ErrorState(
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
-        SecondaryButton(text = retryLabel, onClick = onRetry)
+        SecondaryButton(
+            text = retryLabel ?: stringResource(R.string.action_retry),
+            onClick = onRetry,
+        )
     }
 }
 
@@ -49,7 +55,7 @@ fun InlineError(
     message: String,
     modifier: Modifier = Modifier,
     onRetry: (() -> Unit)? = null,
-    retryLabel: String = "Повторить",
+    retryLabel: String? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
@@ -60,9 +66,10 @@ fun InlineError(
         if (onRetry != null) {
             TextButton(
                 onClick = onRetry,
+                modifier = Modifier.heightIn(min = 48.dp),
                 contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
             ) {
-                Text(retryLabel)
+                Text(retryLabel ?: stringResource(R.string.action_retry))
             }
         }
     }
@@ -73,7 +80,7 @@ fun InlineError(
 private fun ErrorStatePreview() {
     GeTaTaPiTheme {
         ErrorState(
-            message = "Нет подключения к интернету. Проверьте сеть и попробуйте снова.",
+            message = stringResource(R.string.preview_error_message),
             onRetry = {},
         )
     }

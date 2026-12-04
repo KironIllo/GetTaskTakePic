@@ -4,11 +4,14 @@ import com.kironillo.domain.model.AuthRegistrationResult
 import com.kironillo.domain.model.Task
 import com.kironillo.domain.model.TaskDifficulty
 import com.kironillo.domain.model.Topic
+import com.kironillo.domain.model.UserStatistics
 import com.kironillo.domain.repository.AuthRepository
 import com.kironillo.domain.repository.TaskRepository
+import com.kironillo.domain.repository.UserStatisticsRepository
 import com.kironillo.domain.result.DomainError
 import com.kironillo.domain.result.DomainException
 import com.kironillo.domain.usecase.auth.LogoutUseCase
+import com.kironillo.domain.usecase.statistics.GetUserStatisticsUseCase
 import com.kironillo.domain.usecase.task.CreateTaskUseCase
 import com.kironillo.domain.usecase.task.GetTasksUseCase
 import com.kironillo.domain.usecase.task.GetTopicsUseCase
@@ -93,7 +96,13 @@ class HomeViewModelTest {
     ): HomeViewModel {
         val repository = FakeTaskRepository(tasks, error)
         val useCase = GetTasksUseCase(repository)
-        return HomeViewModel(useCase, CreateTaskUseCase(repository), GetTopicsUseCase(repository), LogoutUseCase(FakeAuthRepository()))
+        return HomeViewModel(
+            useCase,
+            CreateTaskUseCase(repository),
+            GetTopicsUseCase(repository),
+            GetUserStatisticsUseCase(FakeUserStatisticsRepository()),
+            LogoutUseCase(FakeAuthRepository()),
+        )
     }
 
     private class FakeTaskRepository(
@@ -113,6 +122,18 @@ class HomeViewModelTest {
         ): Task = throw UnsupportedOperationException()
 
         override suspend fun getTaskById(id: String): Task? = throw UnsupportedOperationException()
+    }
+
+    private class FakeUserStatisticsRepository : UserStatisticsRepository {
+        override suspend fun getUserStatistics(): UserStatistics =
+            UserStatistics(
+                completedCount = 0,
+                passedCount = 0,
+                currentStreak = 0,
+                bestStreak = 0,
+                lastActivityDate = null,
+                completedTasks = emptyList(),
+            )
     }
 
     private class FakeAuthRepository : AuthRepository {

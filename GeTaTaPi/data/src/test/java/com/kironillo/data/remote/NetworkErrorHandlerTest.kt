@@ -38,6 +38,14 @@ class NetworkErrorHandlerTest {
     }
 
     @Test
+    fun `maps conflict error`() {
+        assertEquals(
+            DomainError.Conflict,
+            handler().mapError(httpException(409)),
+        )
+    }
+
+    @Test
     fun `maps validation error`() {
         assertEquals(
             DomainError.Validation,

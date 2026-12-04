@@ -17,6 +17,7 @@ class NetworkErrorHandler(
             is HttpException -> when (exception.code()) {
                 401, 403 -> DomainError.Unauthorized
                 404 -> DomainError.NotFound
+                409 -> DomainError.Conflict
                 400, 422 -> DomainError.Validation
                 in 500..599 -> DomainError.Server
                 else -> DomainError.Unknown

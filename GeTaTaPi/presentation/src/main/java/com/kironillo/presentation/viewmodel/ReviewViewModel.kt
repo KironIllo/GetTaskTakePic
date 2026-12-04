@@ -2,9 +2,11 @@ package com.kironillo.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kironillo.domain.result.DomainResult
 import com.kironillo.domain.usecase.photo.GetCurrentLocationUseCase
 import com.kironillo.domain.usecase.photo.GetSubmissionStatusUseCase
 import com.kironillo.domain.usecase.photo.SubmitPhotoUseCase
+import com.kironillo.domain.usecase.statistics.GetUserStatisticsUseCase
 import com.kironillo.presentation.util.toUserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -24,6 +26,7 @@ class ReviewViewModel
         private val submitPhotoUseCase: SubmitPhotoUseCase,
         private val getSubmissionStatusUseCase: GetSubmissionStatusUseCase,
         private val getCurrentLocationUseCase: GetCurrentLocationUseCase,
+        private val getUserStatisticsUseCase: GetUserStatisticsUseCase,
     ) : ViewModel() {
         private var pendingIdempotencyKey: String? = null
         private var pendingRequestIdentity: String? = null
@@ -91,7 +94,18 @@ class ReviewViewModel
 
                             when (result.status.lowercase()) {
                                 "completed" -> {
-                                    _uiState.value = ReviewUiState.Success(result)
+                                    val success = ReviewUiState.Success(result)
+                                    _uiState.value = success
+                                    if (result.passed == true) {
+                                        when (val statistics = getUserStatisticsUseCase()) {
+                                            is DomainResult.Success ->
+                                                _uiState.value =
+                                                    success.copy(
+                                                        currentStreak = statistics.data.currentStreak,
+                                                    )
+                                            is DomainResult.Error -> Unit
+                                        }
+                                    }
                                     break
                                 }
 

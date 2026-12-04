@@ -83,3 +83,51 @@ export function cleanTaskPrompt(value: unknown): string | null {
   if (cleaned.length < 10) return null;
   return cleaned.slice(0, 400);
 }
+
+/**
+ * Counts current and best streaks from a list of ISO dates (YYYY-MM-DD).
+ * A streak is a run of consecutive calendar days with at least one success.
+ * The current streak stays alive if the last success was today or yesterday.
+ */
+export function calculateStreaks(
+  activityDates: string[],
+  today = new Date().toISOString().slice(0, 10),
+): { currentStreak: number; bestStreak: number } {
+  const uniqueDates = [...new Set(activityDates.filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date)))]
+    .sort();
+
+  if (uniqueDates.length === 0) {
+    return { currentStreak: 0, bestStreak: 0 };
+  }
+
+  const dayMs = 24 * 60 * 60 * 1000;
+  const toUtc = (date: string) => Date.parse(`${date}T00:00:00Z`);
+
+  let bestStreak = 1;
+  let run = 1;
+
+  for (let index = 1; index < uniqueDates.length; index += 1) {
+    const gap = (toUtc(uniqueDates[index]) - toUtc(uniqueDates[index - 1])) / dayMs;
+    if (gap === 1) {
+      run += 1;
+      bestStreak = Math.max(bestStreak, run);
+    } else {
+      run = 1;
+    }
+  }
+
+  const lastDate = uniqueDates[uniqueDates.length - 1];
+  const daysSinceLastActivity = (toUtc(today) - toUtc(lastDate)) / dayMs;
+
+  let currentStreak = 0;
+  if (daysSinceLastActivity === 0 || daysSinceLastActivity === 1) {
+    currentStreak = 1;
+    for (let index = uniqueDates.length - 1; index > 0; index -= 1) {
+      const gap = (toUtc(uniqueDates[index]) - toUtc(uniqueDates[index - 1])) / dayMs;
+      if (gap !== 1) break;
+      currentStreak += 1;
+    }
+  }
+
+  return { currentStreak, bestStreak };
+}

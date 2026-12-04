@@ -8,13 +8,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -36,16 +42,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.kironillo.presentation.R
 import com.kironillo.presentation.ui.components.AppCard
+import com.kironillo.presentation.viewmodel.GeolocationIssue
 import com.kironillo.presentation.viewmodel.SettingsViewModel
 
-private val themeOptions = listOf("SYSTEM" to "Системная", "LIGHT" to "Светлая", "DARK" to "Тёмная")
+private val themeOptions =
+    listOf(
+        "SYSTEM" to R.string.settings_theme_system,
+        "LIGHT" to R.string.settings_theme_light,
+        "DARK" to R.string.settings_theme_dark,
+    )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,11 +74,9 @@ fun SettingsScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Диалоги
     var showPermissionRationale by remember { mutableStateOf(false) }
     var showSystemLocationDialog by remember { mutableStateOf(false) }
 
-    // Launcher запроса разрешения
     val locationPermissionLauncher =
         rememberLauncherForActivityResult(
             ActivityResultContracts.RequestPermission(),
@@ -78,7 +92,6 @@ fun SettingsScreen(
             }
         }
 
-    // Обновляем статус при возврате в приложение (после системных настроек)
     var refreshTick by remember { mutableStateOf(0) }
     DisposableEffect(lifecycleOwner) {
         val observer =
@@ -89,120 +102,165 @@ fun SettingsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    // Пересчитываем подсказку при каждом возврате
-    val geolocationWarning =
+    val geolocationIssue =
         remember(refreshTick, state.geolocationEnabled) {
             if (state.geolocationEnabled) viewModel.geolocationUnavailableReason() else null
+        }
+    val geolocationWarning =
+        when (geolocationIssue) {
+            GeolocationIssue.PERMISSION -> stringResource(R.string.settings_location_permission_needed)
+            GeolocationIssue.GPS -> stringResource(R.string.settings_location_gps_needed)
+            null -> null
         }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Настройки") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Назад") } },
+                title = { Text(stringResource(R.string.settings_title)) },
+                navigationIcon = {
+                    TextButton(
+                        onClick = onBack,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text(stringResource(R.string.action_back))
+                    }
+                },
             )
         },
     ) { padding ->
-        if (state.isLoading) {
-            Column(Modifier.fillMaxSize().padding(padding), horizontalAlignment = Alignment.CenterHorizontally) {
-                CircularProgressIndicator(Modifier.padding(24.dp))
-            }
-        } else {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                AppCard {
-                    SettingSwitch(
-                        title = "Геолокация",
-                        description =
-                            geolocationWarning
-                                ?: "Для сохранения картинок на карте",
-                        checked = state.geolocationEnabled,
-                        onCheckedChange = { checked ->
-                            if (!checked) {
-                                viewModel.setGeolocationEnabled(false)
-                                return@SettingSwitch
-                            }
-                            // Пытаемся включить — проверяем реальное состояние
-                            val permission =
-                                ContextCompat.checkSelfPermission(
-                                    context,
-                                    android.Manifest.permission.ACCESS_FINE_LOCATION,
-                                ) == PackageManager.PERMISSION_GRANTED
-
-                            when {
-                                !permission ->
-                                    locationPermissionLauncher.launch(
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            if (state.isLoading) {
+                CircularProgressIndicator(Modifier.align(Alignment.Center))
+            } else {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxHeight()
+                            .widthIn(max = 720.dp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 20.dp, vertical = 16.dp)
+                            .align(Alignment.TopCenter),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    AppCard {
+                        SettingSwitch(
+                            title = stringResource(R.string.settings_geolocation),
+                            description =
+                                geolocationWarning
+                                    ?: stringResource(R.string.settings_geolocation_description),
+                            checked = state.geolocationEnabled,
+                            onCheckedChange = { checked ->
+                                if (!checked) {
+                                    viewModel.setGeolocationEnabled(false)
+                                    return@SettingSwitch
+                                }
+                                val permission =
+                                    ContextCompat.checkSelfPermission(
+                                        context,
                                         android.Manifest.permission.ACCESS_FINE_LOCATION,
-                                    )
-                                !viewModel.canUseGeolocation() -> showSystemLocationDialog = true
-                                else -> viewModel.setGeolocationEnabled(true)
-                            }
-                        },
-                    )
-                }
-                AppCard {
-                    Row(
-                        Modifier.fillMaxWidth().clickable { onNavigateToPermissions() }.padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Разрешения", style = MaterialTheme.typography.titleMedium)
-                            Text("Управление доступом к камере и геолокации", style = MaterialTheme.typography.bodySmall)
-                        }
-                        Text("›", style = MaterialTheme.typography.titleLarge)
+                                    ) == PackageManager.PERMISSION_GRANTED
+
+                                when {
+                                    !permission ->
+                                        locationPermissionLauncher.launch(
+                                            android.Manifest.permission.ACCESS_FINE_LOCATION,
+                                        )
+                                    !viewModel.canUseGeolocation() -> showSystemLocationDialog = true
+                                    else -> viewModel.setGeolocationEnabled(true)
+                                }
+                            },
+                        )
                     }
-                }
-                AppCard {
-                    SettingSwitch(
-                        "Уведомления",
-                        "Сохранить предпочтение уведомлений",
-                        state.notificationsEnabled,
-                        viewModel::setNotificationsEnabled,
-                    )
-                }
-                AppCard {
-                    var expanded by remember { mutableStateOf(false) }
-                    val label = themeOptions.firstOrNull { it.first == state.themeMode }?.second ?: "Системная"
-                    Column {
-                        Text("Тема", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(4.dp))
+                    AppCard {
                         Row(
-                            Modifier.fillMaxWidth().clickable { expanded = true }.padding(vertical = 8.dp),
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .clickable(role = Role.Button) { onNavigateToPermissions() }
+                                .padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                            Text("Изменить", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-                        }
-                        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                            themeOptions.forEach { (value, title) ->
-                                DropdownMenuItem(
-                                    text = { Text(title) },
-                                    onClick = {
-                                        viewModel.setThemeMode(value)
-                                        expanded = false
-                                    },
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.settings_permissions), style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    stringResource(R.string.settings_permissions_description),
+                                    style = MaterialTheme.typography.bodySmall,
                                 )
                             }
+                            Text(
+                                "›",
+                                modifier = Modifier.clearAndSetSemantics {},
+                                style = MaterialTheme.typography.titleLarge,
+                            )
                         }
                     }
-                }
-                AppCard {
-                    Text("О приложении", style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(8.dp))
-                    Text("GeTaTaPi — приложение для фото-заданий и проверки результатов.", style = MaterialTheme.typography.bodyMedium)
+                    AppCard {
+                        SettingSwitch(
+                            stringResource(R.string.settings_notifications),
+                            stringResource(R.string.settings_notifications_description),
+                            state.notificationsEnabled,
+                            viewModel::setNotificationsEnabled,
+                        )
+                    }
+                    AppCard {
+                        var expanded by remember { mutableStateOf(false) }
+                        val labelRes = themeOptions.firstOrNull { it.first == state.themeMode }?.second ?: R.string.settings_theme_system
+                        Column {
+                            Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.titleMedium)
+                            Spacer(Modifier.height(4.dp))
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .clickable(role = Role.Button) { expanded = true }
+                                    .padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Text(
+                                    stringResource(labelRes),
+                                    Modifier.weight(1f),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                Text(
+                                    stringResource(R.string.action_change),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                            }
+                            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                themeOptions.forEach { (value, titleRes) ->
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(titleRes)) },
+                                        onClick = {
+                                            viewModel.setThemeMode(value)
+                                            expanded = false
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    AppCard {
+                        Text(stringResource(R.string.settings_about), style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            stringResource(R.string.settings_about_text),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
             }
         }
     }
-    // Диалог: разрешение отклонено
+
     if (showPermissionRationale) {
         AlertDialog(
             onDismissRequest = { showPermissionRationale = false },
-            title = { Text("Нужен доступ к местоположению") },
-            text = { Text("Разрешите доступ к геолокации, чтобы сохранять фотографии на карте.") },
+            title = { Text(stringResource(R.string.settings_location_permission_title)) },
+            text = { Text(stringResource(R.string.settings_location_permission_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     showPermissionRationale = false
@@ -211,28 +269,31 @@ fun SettingsScreen(
                             data = Uri.fromParts("package", context.packageName, null)
                         }
                     context.startActivity(intent)
-                }) { Text("Открыть настройки") }
+                }) { Text(stringResource(R.string.action_open_settings)) }
             },
             dismissButton = {
-                TextButton(onClick = { showPermissionRationale = false }) { Text("Отмена") }
+                TextButton(onClick = { showPermissionRationale = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             },
         )
     }
 
-    // Диалог: GPS выключен в системе
     if (showSystemLocationDialog) {
         AlertDialog(
             onDismissRequest = { showSystemLocationDialog = false },
-            title = { Text("Геолокация выключена") },
-            text = { Text("Включите службы геолокации в настройках телефона, чтобы сохранять фотографии на карте.") },
+            title = { Text(stringResource(R.string.settings_location_disabled_title)) },
+            text = { Text(stringResource(R.string.settings_location_disabled_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     showSystemLocationDialog = false
                     context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
-                }) { Text("Открыть настройки") }
+                }) { Text(stringResource(R.string.action_open_settings)) }
             },
             dismissButton = {
-                TextButton(onClick = { showSystemLocationDialog = false }) { Text("Отмена") }
+                TextButton(onClick = { showSystemLocationDialog = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             },
         )
     }
@@ -245,10 +306,18 @@ private fun SettingSwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_brand" translatable="false">GeTaTaPi</string>
+
+    <!-- Common actions -->
+    <string name="action_back">Назад</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_retry_loading">Повторить загрузку</string>
+    <string name="action_allow">Разрешить</string>
+    <string name="action_open_settings">Открыть настройки</string>
+    <string name="action_settings">Настройки</string>
+    <string name="action_change">Изменить</string>
+    <string name="action_details">Подробнее</string>
+    <string name="action_go_home">На главный экран</string>
+    <string name="action_understand">Понятно</string>
+    <string name="action_to_settings">В настройки</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_back">Назад</string>
+    <string name="cd_close">Закрыть</string>
+    <string name="cd_selected_photo">Выбранная фотография</string>
+    <string name="cd_submission_photo">Фотография отправки</string>
+    <string name="cd_full_photo">Фотография в полном размере</string>
+
+    <!-- Home -->
+    <string name="home_nav_home">Главная</string>
+    <string name="home_nav_stats">Статистика</string>
+    <string name="home_nav_map">Карта</string>
+    <string name="home_nav_settings">Настройки</string>
+    <string name="home_profile">Профиль</string>
+    <string name="home_logout">Выйти</string>
+    <string name="home_streak_zero">Огонёк пока не горит</string>
+    <string name="home_streak_best">Лучшая серия: %1$d</string>
+    <string name="home_streak_hint">Выполните задание, чтобы зажечь серию</string>
+    <plurals name="home_streak_days">
+        <item quantity="one">%1$d день подряд</item>
+        <item quantity="few">%1$d дня подряд</item>
+        <item quantity="many">%1$d дней подряд</item>
+        <item quantity="other">%1$d дня подряд</item>
+    </plurals>
+    <string name="home_topics_title">Выбор Темы</string>
+    <string name="home_topics_loading">Загружаем темы…</string>
+    <string name="home_difficulty">Сложность</string>
+    <string name="home_difficulty_label">Сложность: %1$s</string>
+    <string name="home_create_task">Получить задание</string>
+    <string name="home_creating_task">Придумываем задание…</string>
+    <string name="home_my_tasks">Мои задания</string>
+
+    <string name="difficulty_low">Низкая</string>
+    <string name="difficulty_medium">Средняя</string>
+    <string name="difficulty_high">Высокая</string>
+
+    <!-- Task -->
+    <string name="task_title">Задание</string>
+    <string name="task_topic">Тема: %1$s</string>
+    <string name="task_difficulty">Сложность: %1$s</string>
+    <string name="task_text">Текст задания: %1$s</string>
+    <string name="task_take_photo">Сделать фото</string>
+    <string name="task_camera_unavailable">Камера недоступна</string>
+    <string name="task_pick_gallery">Выбрать из галереи</string>
+    <string name="task_photo_save_error">Не удалось сохранить фотографию</string>
+    <string name="task_failure_title">Неудача</string>
+    <string name="task_camera_permission_title">Разрешите доступ к камере</string>
+    <string name="task_camera_permission_text">Для того, чтобы делать фотографии, нужна камера, прикинь</string>
+
+    <!-- Review -->
+    <string name="review_photo_read_error">Не удалось прочитать фотографию</string>
+    <string name="review_photo_load_error">Не удалось загрузить фотографию</string>
+    <string name="review_checking">Задание проверяется</string>
+    <string name="review_uploading">Отправляем фотографию…</string>
+    <string name="review_waiting">Подождите…</string>
+    <string name="review_success">Задание выполнено!</string>
+    <string name="review_failed">Задание не пройдено</string>
+    <string name="review_confidence">Уверенность: %1$d%%</string>
+    <string name="review_photo_load_error_dialog">Не удалось загрузить выбранную фотографию</string>
+    <string name="review_generic_error">Во время проверки что-то пошло не так, сорян</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_geolocation">Геолокация</string>
+    <string name="settings_geolocation_description">Для сохранения картинок на карте</string>
+    <string name="settings_permissions">Разрешения</string>
+    <string name="settings_permissions_description">Управление доступом к камере и геолокации</string>
+    <string name="settings_notifications">Уведомления</string>
+    <string name="settings_notifications_description">Сохранить предпочтение уведомлений</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_about_text">GeTaTaPi — приложение для фото-заданий и проверки результатов.</string>
+    <string name="settings_location_permission_needed">Нужно разрешение на местоположение</string>
+    <string name="settings_location_gps_needed">Включите GPS в настройках телефона</string>
+    <string name="settings_location_permission_title">Нужен доступ к местоположению</string>
+    <string name="settings_location_permission_text">Разрешите доступ к геолокации, чтобы сохранять фотографии на карте.</string>
+    <string name="settings_location_disabled_title">Геолокация выключена</string>
+    <string name="settings_location_disabled_text">Включите службы геолокации в настройках телефона, чтобы сохранять фотографии на карте.</string>
+
+    <!-- Permissions -->
+    <string name="permissions_title">Разрешения</string>
+    <string name="permissions_intro">Для корректной работы приложению требуются следующие разрешения:</string>
+    <string name="permission_camera">Камера</string>
+    <string name="permission_location">Геолокация</string>
+    <string name="permission_granted">Разрешено</string>
+    <string name="permission_denied">Отклонено (нужно объяснение)</string>
+    <string name="permission_permanently_denied">Запрещено навсегда</string>
+    <string name="permission_not_requested">Не запрошено</string>
+    <string name="permission_rationale_camera">Для того, чтобы делать фотографии заданий, приложению нужен доступ к камере.</string>
+    <string name="permission_rationale_location">Для сохранения фотографий на карте и определения вашего местоположения нужен доступ к геолокации.</string>
+
+    <!-- History -->
+    <string name="history_title">История проверок</string>
+    <string name="history_empty">История пока пуста</string>
+    <string name="history_date">Дата: %1$s</string>
+    <string name="history_task">Задание: %1$s</string>
+    <string name="history_checked">Проверено: %1$s</string>
+    <string name="history_feedback">Отзыв ИИ: %1$s</string>
+    <string name="history_confidence">Уверенность модели: %1$s%%</string>
+    <string name="history_result_title">Результат проверки</string>
+    <string name="history_result_passed">Результат: пройдено</string>
+    <string name="history_result_failed">Результат: не пройдено</string>
+    <string name="history_result_checking">Результат: проверяется</string>
+    <string name="history_result_error">Результат: ошибка проверки</string>
+    <string name="history_status">Статус: %1$s</string>
+    <string name="history_photo_unavailable">Фотография недоступна</string>
+
+    <!-- Statistics -->
+    <string name="stats_title">Статистика</string>
+    <string name="stats_completed_count">Выполнено заданий: %1$d</string>
+    <string name="stats_passed_count">Проверок пройдено: %1$d</string>
+    <string name="stats_completed_title">Выполненные задания</string>
+    <string name="stats_completed_empty">Пока нет выполненных заданий</string>
+    <string name="stats_completed_at">Выполнено: %1$s</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Профиль</string>
+    <string name="profile_account">Аккаунт</string>
+    <string name="profile_user_id">ID пользователя</string>
+    <string name="profile_logout">Выйти из аккаунта</string>
+    <string name="profile_loading">Загрузка…</string>
+
+    <!-- Auth -->
+    <string name="auth_login">Вход</string>
+    <string name="auth_register">Регистрация</string>
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Пароль</string>
+    <string name="auth_confirm_password">Повторите пароль</string>
+    <string name="auth_sign_in">Войти</string>
+    <string name="auth_sign_up">Зарегистрироваться</string>
+    <string name="auth_have_account">Уже есть аккаунт? Войти</string>
+    <string name="auth_no_account">Нет аккаунта? Зарегистрироваться</string>
+    <string name="auth_confirmation_message">Регистрация прошла успешно! Проверьте электронную почту и подтвердите адрес. После подтверждения войдите в аккаунт.</string>
+
+    <!-- Design system preview -->
+    <string name="preview_current_task">Текущее задание</string>
+    <string name="preview_task">Задание</string>
+    <string name="preview_get_task">Получить задание</string>
+    <string name="preview_details">Подробнее</string>
+    <string name="preview_theme_description">Демонстрация дизайн-системы</string>
+    <string name="preview_theme_colors">Проверь применение цветов и шрифта Inter.</string>
+    <string name="preview_primary_button">Основная кнопка</string>
+    <string name="preview_secondary_button">Вторичная кнопка</string>
+    <string name="preview_error_message">Нет подключения к интернету. Проверьте сеть и попробуйте снова.</string>
+</resources>

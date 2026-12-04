@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -26,10 +28,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.kironillo.domain.validation.AuthFormValidator
+import com.kironillo.presentation.R
 import com.kironillo.presentation.viewmodel.AuthUiState
 import com.kironillo.presentation.viewmodel.AuthViewModel
 
@@ -79,7 +83,8 @@ fun AuthScreen(
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                text = if (isRegister) "Регистрация" else "Вход",
+                text = stringResource(if (isRegister) R.string.auth_register else R.string.auth_login),
+                modifier = Modifier.widthIn(max = 480.dp),
                 style = MaterialTheme.typography.headlineSmall,
             )
 
@@ -91,8 +96,8 @@ fun AuthScreen(
                     email = it
                     validationError = null
                 },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Email") },
+                modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
+                label = { Text(stringResource(R.string.auth_email)) },
                 singleLine = true,
             )
 
@@ -104,8 +109,8 @@ fun AuthScreen(
                     password = it
                     validationError = null
                 },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Пароль") },
+                modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
+                label = { Text(stringResource(R.string.auth_password)) },
                 visualTransformation = PasswordVisualTransformation(),
                 singleLine = true,
             )
@@ -119,8 +124,8 @@ fun AuthScreen(
                         confirmPassword = it
                         validationError = null
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Повторите пароль") },
+                    modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
+                    label = { Text(stringResource(R.string.auth_confirm_password)) },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                 )
@@ -130,6 +135,7 @@ fun AuthScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = error,
+                    modifier = Modifier.widthIn(max = 480.dp),
                     color = MaterialTheme.colorScheme.error,
                 )
             }
@@ -138,6 +144,7 @@ fun AuthScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = (uiState as AuthUiState.Error).message,
+                    modifier = Modifier.widthIn(max = 480.dp),
                     color = MaterialTheme.colorScheme.error,
                 )
             }
@@ -146,10 +153,8 @@ fun AuthScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text =
-                        "Регистрация прошла успешно! " +
-                            "Проверьте электронную почту и подтвердите адрес. " +
-                            "После подтверждения войдите в аккаунт.",
+                    text = stringResource(R.string.auth_confirmation_message),
+                    modifier = Modifier.widthIn(max = 480.dp),
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -174,13 +179,13 @@ fun AuthScreen(
                         }
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
                 enabled = !isLoading,
             ) {
                 if (isLoading) {
                     CircularProgressIndicator()
                 } else {
-                    Text(if (isRegister) "Зарегистрироваться" else "Войти")
+                    Text(stringResource(if (isRegister) R.string.auth_sign_up else R.string.auth_sign_in))
                 }
             }
 
@@ -192,14 +197,13 @@ fun AuthScreen(
                     validationError = null
                     viewModel.resetState()
                 },
+                modifier = Modifier.heightIn(min = 48.dp),
                 enabled = !isLoading,
             ) {
                 Text(
-                    if (isRegister) {
-                        "Уже есть аккаунт? Войти"
-                    } else {
-                        "Нет аккаунта? Зарегистрироваться"
-                    },
+                    stringResource(
+                        if (isRegister) R.string.auth_have_account else R.string.auth_no_account,
+                    ),
                 )
             }
         }

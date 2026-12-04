@@ -1,5 +1,6 @@
 ﻿import {
   bodyJson,
+  calculateStreaks,
   cleanTaskPrompt,
   fail,
   getId,
@@ -160,4 +161,46 @@ Deno.test("20. cleanTaskPrompt rejects empty and non-text answers", () => {
 Deno.test("21. cleanTaskPrompt limits the prompt length", () => {
   const result = cleanTaskPrompt("Сфотографируй " + "очень длинное описание ".repeat(100));
   if (result === null || result.length > 400) throw new Error("Prompt was not truncated");
+});
+
+Deno.test("22. calculateStreaks counts consecutive days ending today", () => {
+  const result = calculateStreaks(
+    ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"],
+    "2026-12-04",
+  );
+  if (result.currentStreak !== 4 || result.bestStreak !== 4) {
+    throw new Error(`Unexpected streaks: ${JSON.stringify(result)}`);
+  }
+});
+
+Deno.test("23. calculateStreaks keeps a streak alive from yesterday", () => {
+  const result = calculateStreaks(["2026-12-02", "2026-12-03"], "2026-12-04");
+  if (result.currentStreak !== 2 || result.bestStreak !== 2) {
+    throw new Error(`Unexpected streaks: ${JSON.stringify(result)}`);
+  }
+});
+
+Deno.test("24. calculateStreaks resets current streak after a missed day", () => {
+  const result = calculateStreaks(
+    ["2026-11-01", "2026-11-02", "2026-11-03", "2026-12-01"],
+    "2026-12-04",
+  );
+  if (result.currentStreak !== 0 || result.bestStreak !== 3) {
+    throw new Error(`Unexpected streaks: ${JSON.stringify(result)}`);
+  }
+});
+
+Deno.test("25. calculateStreaks ignores duplicate dates and returns zero for no activity", () => {
+  const duplicated = calculateStreaks(
+    ["2026-12-04", "2026-12-04", "2026-12-03"],
+    "2026-12-04",
+  );
+  if (duplicated.currentStreak !== 2) {
+    throw new Error(`Duplicates were counted twice: ${JSON.stringify(duplicated)}`);
+  }
+
+  const empty = calculateStreaks([], "2026-12-04");
+  if (empty.currentStreak !== 0 || empty.bestStreak !== 0) {
+    throw new Error(`Unexpected empty streaks: ${JSON.stringify(empty)}`);
+  }
 });

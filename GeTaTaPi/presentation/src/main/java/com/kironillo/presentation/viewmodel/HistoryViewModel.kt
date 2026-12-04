@@ -2,8 +2,11 @@ package com.kironillo.presentation.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kironillo.domain.model.UserStatistics
 import com.kironillo.domain.repository.PhotoRepository
+import com.kironillo.domain.result.DomainResult
 import com.kironillo.domain.usecase.GetSubmissionHistoryUseCase
+import com.kironillo.domain.usecase.statistics.GetUserStatisticsUseCase
 import com.kironillo.presentation.util.toUserMessage
 import com.kironillo.presentation.viewmodel.HistoryUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,12 +20,19 @@ class HistoryViewModel
     @Inject
     constructor(
         private val getSubmissionHistory: GetSubmissionHistoryUseCase,
+        private val getUserStatistics: GetUserStatisticsUseCase,
         private val photoRepository: PhotoRepository,
     ) : ViewModel() {
         private val _uiState =
             MutableStateFlow<HistoryUiState>(HistoryUiState.Loading)
 
         val uiState = _uiState.asStateFlow()
+
+        private val _statistics = MutableStateFlow<UserStatistics?>(null)
+        val statistics = _statistics.asStateFlow()
+
+        private val _statisticsError = MutableStateFlow<String?>(null)
+        val statisticsError = _statisticsError.asStateFlow()
 
         private var nextCursor: String? = null
         private var isRequestInProgress = false
@@ -33,6 +43,18 @@ class HistoryViewModel
 
         init {
             loadHistory()
+            loadStatistics()
+        }
+
+        fun loadStatistics() {
+            viewModelScope.launch {
+                _statisticsError.value = null
+                when (val result = getUserStatistics()) {
+                    is DomainResult.Success -> _statistics.value = result.data
+                    is DomainResult.Error ->
+                        _statisticsError.value = result.error.toUserMessage()
+                }
+            }
         }
 
         fun loadHistory() {

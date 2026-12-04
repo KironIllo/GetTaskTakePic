@@ -9,7 +9,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
 };
 
-import { bodyJson, cleanTaskPrompt, fail, getId, json, validStoragePath, validUuid } from "./utils.ts";
+import { bodyJson, calculateStreaks, cleanTaskPrompt, fail, getId, json, validStoragePath, validUuid } from "./utils.ts";
 
 // Convert the private Storage image into a data URL for the OpenRouter vision request.
 function bytesToBase64(bytes: Uint8Array): string {
@@ -50,7 +50,7 @@ function parseModelJson(content: unknown): { passed: boolean; feedback: string; 
   };
 }
 
-const TASK_TEXT_MODEL_DEFAULT = "meta-llama/llama-3.1-8b-instruct:free";
+const TASK_TEXT_MODEL_DEFAULT = "google/gemma-4-26b-a4b-it:free";
 
 const DIFFICULTY_GUIDE: Record<string, string> = {
   easy: "Подойдёт простой, хорошо заметный объект, который легко найти рядом с домом или на улице.",
@@ -81,7 +81,8 @@ async function generateTaskPrompt(
       body: JSON.stringify({
         model,
         temperature: 0.9,
-        max_tokens: 160,
+        max_tokens: 180,
+        reasoning: { effort: "none" },
         messages: [{
           role: "user",
           content: [
@@ -291,6 +292,21 @@ async function processSubmission(submissionId: string) {
       .eq("id", submissionId);
     if (updateError) throw updateError;
 
+    if (result.passed) {
+      const { error: taskUpdateError } = await admin
+        .from("tasks")
+        .update({ status: "completed" })
+        .eq("id", submission.task_id);
+      if (taskUpdateError) {
+        console.error(JSON.stringify({
+          event: "task_status_update_failed",
+          submissionId,
+          taskId: submission.task_id,
+          message: taskUpdateError.message,
+        }));
+      }
+    }
+
     console.log(JSON.stringify({
       event: "ai_submission_completed",
       submissionId,
@@ -411,11 +427,18 @@ Deno.serve(async (req: Request) => {
 
     if (method === "GET" && path === "/tasks") {
       const { data, error } = await supabase.from("tasks")
-        .select("id,topic_id,difficulty,prompt,status,created_at,expires_at,topics(title)")
+        .select("id,topic_id,difficulty,prompt,status,created_at,expires_at,topics(title),submissions(status,passed)")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return json({ data: (data ?? []).map((task) => ({
+      const activeTasks = (data ?? []).filter((task) => {
+        const passed = (task.submissions ?? []).some(
+          (submission: { status: string; passed: boolean | null }) =>
+            submission.status === "completed" && submission.passed === true,
+        );
+        return !passed && task.status === "active";
+      });
+      return json({ data: activeTasks.map((task) => ({
         id: task.id,
         topicId: task.topic_id,
         topicTitle: task.topics?.[0]?.title ?? "",
@@ -502,9 +525,20 @@ Deno.serve(async (req: Request) => {
       }
 
       const { data: task, error: taskError } = await supabase.from("tasks")
-        .select("id").eq("id", body.taskId).maybeSingle();
+        .select("id,status").eq("id", body.taskId).eq("user_id", user.id).maybeSingle();
       if (taskError) throw taskError;
       if (!task) return fail(404, "NOT_FOUND", "Task not found.");
+      if (task.status === "completed") {
+        return fail(409, "TASK_ALREADY_COMPLETED", "Task is already completed.");
+      }
+
+      const { data: passedSubmission, error: passedError } = await supabase.from("submissions")
+        .select("id").eq("task_id", body.taskId).eq("user_id", user.id)
+        .eq("passed", true).limit(1).maybeSingle();
+      if (passedError) throw passedError;
+      if (passedSubmission) {
+        return fail(409, "TASK_ALREADY_COMPLETED", "Task is already completed.");
+      }
 
       const { data: submission, error: insertError } = await supabase.from("submissions").insert({
       user_id: user.id,
@@ -605,34 +639,81 @@ Deno.serve(async (req: Request) => {
       if (statsError) throw statsError;
 
       const { data: tasks, error: tasksError } = await supabase.from("tasks")
-        .select("difficulty,topic_id,topics(title),submissions(status)")
+        .select("id,difficulty,topic_id,prompt,created_at,status,topics(title),submissions(status,passed,created_at)")
         .eq("user_id", user.id);
       if (tasksError) throw tasksError;
 
       const byDifficulty: Record<string, number> = { easy: 0, medium: 0, hard: 0 };
       const topicMap = new Map<string, { topicId: string; title: string; completedCount: number }>();
+      const completedTasks: Array<{
+        id: string;
+        topicTitle: string;
+        difficulty: string;
+        prompt: string;
+        completedAt: string | null;
+      }> = [];
+      const activityDates: string[] = [];
+      let completedCount = 0;
+      let passedCount = 0;
 
       for (const task of tasks ?? []) {
-        const completed = (task.submissions ?? []).some((s: {status: string}) => s.status === "completed");
-        if (completed) {
-          byDifficulty[task.difficulty] = (byDifficulty[task.difficulty] ?? 0) + 1;
-          const topic = Array.isArray(task.topics) ? task.topics[0] : task.topics;
-          if (topic) {
-            const prev = topicMap.get(task.topic_id) ?? { topicId: task.topic_id, title: topic.title, completedCount: 0 };
-            prev.completedCount += 1;
-            topicMap.set(task.topic_id, prev);
-          }
+        const submissions = (task.submissions ?? []) as Array<{
+          status: string;
+          passed: boolean | null;
+          created_at: string;
+        }>;
+        const completedSubmissions = submissions.filter((submission) => submission.status === "completed");
+        const passedSubmissions = submissions.filter(
+          (submission) => submission.status === "completed" && submission.passed === true,
+        );
+
+        completedCount += completedSubmissions.length;
+        passedCount += passedSubmissions.length;
+
+        if (passedSubmissions.length === 0) continue;
+
+        passedSubmissions.forEach((submission) => activityDates.push(submission.created_at.slice(0, 10)));
+
+        const completedAt = passedSubmissions.reduce(
+          (latest, submission) => (submission.created_at > latest ? submission.created_at : latest),
+          passedSubmissions[0].created_at,
+        );
+        const topic = Array.isArray(task.topics) ? task.topics[0] : task.topics;
+        const topicTitle = topic?.title ?? "";
+
+        byDifficulty[task.difficulty] = (byDifficulty[task.difficulty] ?? 0) + 1;
+        if (topic) {
+          const prev = topicMap.get(task.topic_id) ?? {
+            topicId: task.topic_id,
+            title: topic.title,
+            completedCount: 0,
+          };
+          prev.completedCount += 1;
+          topicMap.set(task.topic_id, prev);
         }
+
+        completedTasks.push({
+          id: task.id,
+          topicTitle,
+          difficulty: task.difficulty,
+          prompt: task.prompt,
+          completedAt,
+        });
       }
 
+      completedTasks.sort((a, b) => (b.completedAt ?? "").localeCompare(a.completedAt ?? ""));
+      const streaks = calculateStreaks(activityDates);
+      const sortedDates = activityDates.sort();
+
       return json({
-        completedCount: stats?.completed_count ?? 0,
-        passedCount: stats?.passed_count ?? 0,
-        currentStreak: stats?.current_streak ?? 0,
-        bestStreak: stats?.best_streak ?? 0,
-        lastActivityDate: stats?.last_activity_date ?? null,
+        completedCount,
+        passedCount,
+        currentStreak: streaks.currentStreak,
+        bestStreak: Math.max(streaks.bestStreak, stats?.best_streak ?? 0),
+        lastActivityDate: sortedDates[sortedDates.length - 1] ?? stats?.last_activity_date ?? null,
         byDifficulty,
         byTopic: [...topicMap.values()],
+        completedTasks,
       });
     }
 

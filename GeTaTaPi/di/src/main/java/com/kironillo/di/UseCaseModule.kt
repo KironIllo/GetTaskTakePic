@@ -1,6 +1,8 @@
 package com.kironillo.di
 
 import com.kironillo.domain.repository.TaskRepository
+import com.kironillo.domain.repository.UserStatisticsRepository
+import com.kironillo.domain.usecase.statistics.GetUserStatisticsUseCase
 import com.kironillo.domain.usecase.task.CreateTaskUseCase
 import com.kironillo.domain.usecase.task.GetTasksUseCase
 import com.kironillo.domain.usecase.task.GetTopicsUseCase
@@ -26,4 +28,9 @@ object UseCaseModule {
     @Provides
     fun provideCreateTaskUseCase(taskRepository: TaskRepository): CreateTaskUseCase =
         CreateTaskUseCase(taskRepository)
+
+    @Provides
+    fun provideGetUserStatisticsUseCase(
+        repository: UserStatisticsRepository,
+    ): GetUserStatisticsUseCase = GetUserStatisticsUseCase(repository)
 }

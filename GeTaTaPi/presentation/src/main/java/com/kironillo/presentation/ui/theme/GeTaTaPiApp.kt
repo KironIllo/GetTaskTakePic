@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.kironillo.presentation.navigation.AppNavGraph
+import com.kironillo.presentation.ui.adaptive.ProvideWindowSizeClass
 import com.kironillo.presentation.viewmodel.ThemeViewModel
 
 @Composable
@@ -31,7 +32,9 @@ fun GeTaTaPiApp(themeViewModel: ThemeViewModel = hiltViewModel()) {
             }
         }
     }
-    GeTaTaPiTheme(darkTheme = dark) {
-        AppNavGraph()
+    ProvideWindowSizeClass {
+        GeTaTaPiTheme(darkTheme = dark) {
+            AppNavGraph()
+        }
     }
 }

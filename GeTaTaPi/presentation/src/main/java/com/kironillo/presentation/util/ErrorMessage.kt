@@ -13,6 +13,7 @@ fun DomainError.toUserMessage(): String =
         DomainError.Unauthorized -> "Сессия истекла. Войдите в аккаунт заново."
         DomainError.NotFound -> "Данные не найдены. Обновите экран и попробуйте снова."
         DomainError.Validation -> "Сервер отклонил запрос. Проверьте введённые данные."
+        DomainError.Conflict -> "Это задание уже выполнено. Новый ответ отправить нельзя."
         DomainError.Unknown -> DEFAULT_ERROR_MESSAGE
     }
 

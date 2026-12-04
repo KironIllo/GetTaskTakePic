@@ -381,7 +381,15 @@ components:
 
     Statistics:
       type: object
-      required: [completedCount, passedCount, currentStreak, bestStreak, lastActivityDate, byDifficulty, byTopic]
+      required:
+        - completedCount
+        - passedCount
+        - currentStreak
+        - bestStreak
+        - lastActivityDate
+        - byDifficulty
+        - byTopic
+        - completedTasks
       properties:
         completedCount:
           type: integer
@@ -425,6 +433,26 @@ components:
               completedCount:
                 type: integer
                 minimum: 0
+        completedTasks:
+          type: array
+          description: Tasks that were passed at least once. They are hidden from GET /tasks.
+          items:
+            type: object
+            required: [id, topicTitle, difficulty, prompt, completedAt]
+            properties:
+              id:
+                type: string
+                format: uuid
+              topicTitle:
+                type: string
+              difficulty:
+                $ref: '#/components/schemas/Difficulty'
+              prompt:
+                type: string
+              completedAt:
+                type: string
+                format: date-time
+                nullable: true
 
     Error:
       type: object

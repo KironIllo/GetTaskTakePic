@@ -8,7 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.kironillo.presentation.R
 import com.kironillo.presentation.ui.theme.GeTaTaPiDimens
 import com.kironillo.presentation.ui.theme.GeTaTaPiTheme
 
@@ -39,6 +41,6 @@ fun PrimaryButton(
 @Composable
 private fun PrimaryButtonPreview() {
     GeTaTaPiTheme {
-        PrimaryButton(text = "Получить задание", onClick = {}, modifier = Modifier.fillMaxWidth())
+        PrimaryButton(text = stringResource(R.string.preview_get_task), onClick = {}, modifier = Modifier.fillMaxWidth())
     }
 }

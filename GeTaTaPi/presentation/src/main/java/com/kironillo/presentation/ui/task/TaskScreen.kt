@@ -12,11 +12,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -34,6 +37,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -42,6 +49,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.kironillo.domain.model.Task
 import com.kironillo.domain.model.TaskDifficulty
+import com.kironillo.presentation.R
+import com.kironillo.presentation.ui.adaptive.isCompactHeight
+import com.kironillo.presentation.ui.adaptive.isExpandedWidth
 import com.kironillo.presentation.ui.components.AppCard
 import com.kironillo.presentation.ui.components.PrimaryButton
 import com.kironillo.presentation.ui.components.SecondaryButton
@@ -71,6 +81,7 @@ fun TaskScreen(
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
         }
     var photoError by rememberSaveable { mutableStateOf<String?>(null) }
+    val photoSaveError = stringResource(R.string.task_photo_save_error)
 
     val cameraLauncher =
         rememberLauncherForActivityResult(
@@ -90,7 +101,7 @@ fun TaskScreen(
                     Uri.fromFile(photoFile)
                 }.onSuccess(onPhotoSelected)
                     .onFailure {
-                        photoError = it.message ?: "Не удалось сохранить фотографию"
+                        photoError = it.message ?: photoSaveError
                     }
             }
         }
@@ -115,137 +126,195 @@ fun TaskScreen(
             uri?.let(onPhotoSelected)
         }
 
-    Scaffold { innerPadding ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(horizontal = 28.dp, vertical = 16.dp),
-        ) {
-            TaskScreenHeader(onBack = onBack)
+    val takePhotoLabel =
+        stringResource(
+            if (hasCamera) R.string.task_take_photo else R.string.task_camera_unavailable,
+        )
+    val onTakePhoto = {
+        val hasPermission =
+            ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.CAMERA,
+            ) == PackageManager.PERMISSION_GRANTED
 
-            AppCard(
+        if (hasPermission) {
+            cameraLauncher.launch(null)
+        } else {
+            cameraPermissionLauncher.launch(android.Manifest.permission.CAMERA)
+        }
+    }
+
+    Scaffold { innerPadding ->
+        Box(
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(
                 modifier =
                     Modifier
-                        .fillMaxWidth()
-                        .height(300.dp)
-                        .padding(top = 48.dp),
+                        .fillMaxHeight()
+                        .widthIn(max = 720.dp)
+                        .padding(horizontal = 28.dp, vertical = 16.dp),
             ) {
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = "Тема: ${task.topic}",
-                        style = MaterialTheme.typography.titleMedium,
+                TaskScreenHeader(onBack = onBack)
+
+                if (isCompactHeight() || isExpandedWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        TaskCard(task = task, modifier = Modifier.weight(1f).fillMaxHeight())
+                        TaskActions(
+                            takePhotoLabel = takePhotoLabel,
+                            hasCamera = hasCamera,
+                            onTakePhoto = onTakePhoto,
+                            onPickGallery = { galleryLauncher.launch("image/*") },
+                            modifier = Modifier.widthIn(max = 300.dp).fillMaxHeight(),
+                        )
+                    }
+                } else {
+                    TaskCard(
+                        task = task,
+                        modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 16.dp),
                     )
-                    Text(
-                        text = "Сложность: ${task.difficulty.localizedName()}",
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    Text(
-                        text = "Текст задания: ${task.targetObject}",
-                        style = MaterialTheme.typography.bodyLarge,
+                    Spacer(modifier = Modifier.height(16.dp))
+                    TaskActions(
+                        takePhotoLabel = takePhotoLabel,
+                        hasCamera = hasCamera,
+                        onTakePhoto = onTakePhoto,
+                        onPickGallery = { galleryLauncher.launch("image/*") },
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            PrimaryButton(
-                text = if (hasCamera) "Сделать фото" else "Камера недоступна",
-                enabled = hasCamera,
-                onClick = {
-                    val hasPermission =
-                        ContextCompat.checkSelfPermission(
-                            context,
-                            android.Manifest.permission.CAMERA,
-                        ) == PackageManager.PERMISSION_GRANTED
-
-                    if (hasPermission) {
-                        cameraLauncher.launch(null)
-                    } else {
-                        cameraPermissionLauncher.launch(android.Manifest.permission.CAMERA)
-                    }
-                },
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(60.dp),
-            )
-
-            SecondaryButton(
-                text = "Выбрать из галереи",
-                onClick = { galleryLauncher.launch("image/*") },
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(60.dp)
-                        .padding(top = 16.dp),
-            )
         }
     }
 
     photoError?.let { message ->
         AlertDialog(
             onDismissRequest = { photoError = null },
-            title = { Text("Неудача") },
+            title = { Text(stringResource(R.string.task_failure_title)) },
             text = { Text(message) },
             confirmButton = {
                 TextButton(onClick = { photoError = null }) {
-                    Text("Понятно")
+                    Text(stringResource(R.string.action_understand))
                 }
             },
         )
-        if (showCameraRationale) {
-            AlertDialog(
-                onDismissRequest = { showCameraRationale = false },
-                title = { Text("Разрешите доступ к камере") },
-                text = { Text("Для того, чтобы делать фотографии, нужна камера, прикинь") },
-                confirmButton = {
-                    TextButton(onClick = {
-                        showCameraRationale = false
-                        // Открываем настройки, если отклонили
-                        val intent =
-                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                data = Uri.fromParts("package", context.packageName, null)
-                            }
-                        context.startActivity(intent)
-                    }) { Text("В настройки") }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showCameraRationale = false }) { Text("Отмена") }
-                },
+    }
+
+    if (showCameraRationale) {
+        AlertDialog(
+            onDismissRequest = { showCameraRationale = false },
+            title = { Text(stringResource(R.string.task_camera_permission_title)) },
+            text = { Text(stringResource(R.string.task_camera_permission_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showCameraRationale = false
+                    val intent =
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", context.packageName, null)
+                        }
+                    context.startActivity(intent)
+                }) { Text(stringResource(R.string.action_to_settings)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCameraRationale = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun TaskCard(
+    task: Task,
+    modifier: Modifier,
+) {
+    AppCard(modifier = modifier) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (task.topic.isNotBlank()) {
+                Text(
+                    text = stringResource(R.string.task_topic, task.topic),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            Text(
+                text = stringResource(R.string.task_difficulty, task.difficulty.localizedName()),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                text = stringResource(R.string.task_text, task.targetObject),
+                style = MaterialTheme.typography.bodyLarge,
             )
         }
     }
 }
 
 @Composable
+private fun TaskActions(
+    takePhotoLabel: String,
+    hasCamera: Boolean,
+    onTakePhoto: () -> Unit,
+    onPickGallery: () -> Unit,
+    modifier: Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        PrimaryButton(
+            text = takePhotoLabel,
+            enabled = hasCamera,
+            onClick = onTakePhoto,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
+        )
+
+        SecondaryButton(
+            text = stringResource(R.string.task_pick_gallery),
+            onClick = onPickGallery,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp)
+                    .heightIn(min = 60.dp),
+        )
+    }
+}
+
+@Composable
 internal fun TaskScreenHeader(
     onBack: () -> Unit,
-    title: String = "Задание",
+    title: String? = null,
 ) {
+    val backDescription = stringResource(R.string.cd_back)
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TextButton(
             onClick = onBack,
-            modifier = Modifier.width(48.dp),
+            modifier =
+                Modifier
+                    .width(48.dp)
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = backDescription },
         ) {
-            Text("‹", style = MaterialTheme.typography.headlineLarge)
+            Text("‹", modifier = Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.headlineLarge)
         }
         Box(
             modifier = Modifier.weight(1f),
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = title,
+                text = title ?: stringResource(R.string.task_title),
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
             )
@@ -254,9 +323,10 @@ internal fun TaskScreenHeader(
     }
 }
 
+@Composable
 private fun TaskDifficulty.localizedName(): String =
     when (this) {
-        TaskDifficulty.EASY -> "Лёгкая"
-        TaskDifficulty.MEDIUM -> "Средняя"
-        TaskDifficulty.HARD -> "Сложная"
+        TaskDifficulty.EASY -> stringResource(R.string.difficulty_low)
+        TaskDifficulty.MEDIUM -> stringResource(R.string.difficulty_medium)
+        TaskDifficulty.HARD -> stringResource(R.string.difficulty_high)
     }
