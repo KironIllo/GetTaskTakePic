@@ -81,6 +81,7 @@ import com.kironillo.presentation.viewmodel.HomeViewModel
  * @param onHistory Переход к истории отправок.
  * @param onProfile Переход к профилю.
  * @param onSettings Переход к настройкам.
+ * @param onMap Переход к карте.
  */
 @Composable
 fun HomeScreen(
@@ -90,6 +91,7 @@ fun HomeScreen(
     onHistory: () -> Unit,
     onProfile: () -> Unit,
     onSettings: () -> Unit,
+    onMap: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val topics by viewModel.topics.collectAsState()
@@ -133,6 +135,7 @@ fun HomeScreen(
         onLogout = { viewModel.logout(onLogout) },
         onHistory = onHistory,
         onSettings = onSettings,
+        onMap = onMap,
     )
 }
 
@@ -164,6 +167,7 @@ fun HomeContent(
     onLogout: () -> Unit,
     onHistory: () -> Unit,
     onSettings: () -> Unit,
+    onMap: () -> Unit,
 ) {
     val widthSizeClass = currentWidthSizeClass()
     val twoPane = widthSizeClass != WindowWidthSizeClass.Compact
@@ -174,6 +178,7 @@ fun HomeContent(
             HomeBottomBar(
                 onHistory = onHistory,
                 onSettings = onSettings,
+                onMap = onMap,
             )
         },
     ) { padding ->
@@ -664,6 +669,7 @@ private fun DifficultyChip(
 private fun HomeBottomBar(
     onHistory: () -> Unit,
     onSettings: () -> Unit,
+    onMap: () -> Unit,
 ) {
     Row(
         Modifier
@@ -674,7 +680,7 @@ private fun HomeBottomBar(
     ) {
         BottomItem(stringResource(R.string.home_nav_home), true, {}, Modifier.weight(1f))
         BottomItem(stringResource(R.string.home_nav_stats), false, onHistory, Modifier.weight(1f))
-        BottomItem(stringResource(R.string.home_nav_map), false, {}, Modifier.weight(1f), enabled = false)
+        BottomItem(stringResource(R.string.home_nav_map), false, onMap, Modifier.weight(1f))
         BottomItem(stringResource(R.string.home_nav_settings), false, onSettings, Modifier.weight(1f))
     }
 }

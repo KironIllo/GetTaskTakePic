@@ -36,4 +36,6 @@ fun SubmissionHistoryItemDto.toDomain(): SubmissionHistoryItem = SubmissionHisto
     confidence = confidence,
     createdAt = createdAt,
     checkedAt = checkedAt,
+    latitude = latitude,
+    longitude = longitude,
 )

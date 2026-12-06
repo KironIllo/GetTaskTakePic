@@ -12,6 +12,8 @@ package com.kironillo.domain.model
  * @property confidence Уверенность модели в результате проверки.
  * @property createdAt Дата создания отправки в ISO-формате.
  * @property checkedAt Дата завершения проверки в ISO-формате или `null`.
+ * @property latitude Широта точки съёмки или `null`, если геометка отключена.
+ * @property longitude Долгота точки съёмки или `null`, если геометка отключена.
  */
 data class SubmissionHistoryItem(
     val id: String,
@@ -23,6 +25,8 @@ data class SubmissionHistoryItem(
     val confidence: Double?,
     val createdAt: String,
     val checkedAt: String?,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
 )
 
 /**

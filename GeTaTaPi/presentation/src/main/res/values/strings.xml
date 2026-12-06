@@ -163,4 +163,9 @@
     <string name="preview_primary_button">Основная кнопка</string>
     <string name="preview_secondary_button">Вторичная кнопка</string>
     <string name="preview_error_message">Нет подключения к интернету. Проверьте сеть и попробуйте снова.</string>
+    <string name="map_load_error">Не удалось загрузить фотографии для карты</string>
+    <string name="map_empty">Пока нет фотографий с геометками</string>
+    <string name="map_latest_photo">Последнее фото</string>
+    <string name="map_attribution">© OpenStreetMap contributors</string>
+    <string name="map_sent_at">Отправлено: %1$s</string>
 </resources>

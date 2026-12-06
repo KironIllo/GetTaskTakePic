@@ -19,6 +19,7 @@ import com.kironillo.domain.model.TaskDifficulty
 import com.kironillo.presentation.ui.auth.AuthScreen
 import com.kironillo.presentation.ui.history.HistoryScreen
 import com.kironillo.presentation.ui.home.HomeScreen
+import com.kironillo.presentation.ui.map.MapScreen
 import com.kironillo.presentation.ui.permissions.PermissionsScreen
 import com.kironillo.presentation.ui.profile.ProfileScreen
 import com.kironillo.presentation.ui.settings.SettingsScreen
@@ -39,6 +40,9 @@ object AppRoutes {
 
     /** История отправленных фотографий. */
     const val HISTORY = "history"
+
+    /** Карта с точками отправленных фотографий. */
+    const val MAP = "map"
 
     /** Профиль пользователя. */
     const val PROFILE = "profile"
@@ -119,6 +123,9 @@ private fun MainNavHost(startDestination: String) {
                 onHistory = {
                     navController.navigate(AppRoutes.HISTORY)
                 },
+                onMap = {
+                    navController.navigate(AppRoutes.MAP)
+                },
                 onProfile = {
                     navController.navigate(AppRoutes.PROFILE)
                 },
@@ -173,6 +180,10 @@ private fun MainNavHost(startDestination: String) {
 
         composable(AppRoutes.HISTORY) {
             HistoryScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(AppRoutes.MAP) {
+            MapScreen(onBack = { navController.popBackStack() })
         }
 
         composable(AppRoutes.PROFILE) {

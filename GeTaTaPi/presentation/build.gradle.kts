@@ -60,4 +60,6 @@ dependencies {
     implementation(libs.retrofit)
 
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
 }
