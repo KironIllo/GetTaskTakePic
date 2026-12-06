@@ -15,19 +15,13 @@ import com.kironillo.domain.usecase.statistics.GetUserStatisticsUseCase
 import com.kironillo.domain.usecase.task.CreateTaskUseCase
 import com.kironillo.domain.usecase.task.GetTasksUseCase
 import com.kironillo.domain.usecase.task.GetTopicsUseCase
-import kotlinx.coroutines.Dispatchers
+import com.kironillo.presentation.testutil.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TestWatcher
-import org.junit.runner.Description
 
 /**
  * Тесты состояний главного экрана: загрузка, контент, пустой список и ошибка.
@@ -155,23 +149,5 @@ class HomeViewModelTest {
         override suspend fun getUserId(): String? = null
 
         override suspend fun restoreSession(): String? = null
-    }
-}
-
-/**
- * JUnit-правило, подменяющее главный диспетчер корутин на тестовый.
- *
- * @property dispatcher Тестовый диспетчер, используемый во время теста.
- */
-@OptIn(ExperimentalCoroutinesApi::class)
-class MainDispatcherRule(
-    val dispatcher: TestDispatcher = StandardTestDispatcher(),
-) : TestWatcher() {
-    override fun starting(description: Description) {
-        Dispatchers.setMain(dispatcher)
-    }
-
-    override fun finished(description: Description) {
-        Dispatchers.resetMain()
     }
 }

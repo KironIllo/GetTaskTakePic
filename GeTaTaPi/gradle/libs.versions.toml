@@ -26,6 +26,9 @@ navigationCompose = "2.9.6"
 navigationComposeVersion = "2.10.2"
 coroutines = "1.10.2"
 kotlinxSerialization = "1.9.0"
+kover = "0.9.11"
+turbine = "1.2.0"
+mockk = "1.13.16"
 
 [libraries]
 androidx-core = { module = "androidx.test:core", version.ref = "core" }
@@ -63,6 +66,8 @@ androidx-navigation-compose = { group = "androidx.navigation", name = "navigatio
 navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationComposeVersion" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -73,5 +78,6 @@ ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "jetbrainsKotlinJvm" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 
 

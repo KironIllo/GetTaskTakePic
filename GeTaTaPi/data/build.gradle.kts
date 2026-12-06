@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.kover)
 }
 
 android {
@@ -50,6 +51,7 @@ dependencies {
     androidTestImplementation(libs.androidx.runner)
 
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
+    testImplementation(libs.mockk)
 }
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")

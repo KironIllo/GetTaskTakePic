@@ -1,4 +1,4 @@
-﻿name: Android Build
+name: Android CI
 
 on:
   push:
@@ -7,10 +7,15 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
-    name: Build Android App
+  unit-tests:
+    name: Unit tests, coverage and style
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -22,13 +27,94 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install required SDK platform
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.1.0" "platform-tools"
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Debug APK
+      - name: Run unit tests
         working-directory: ./GeTaTaPi
-        run: ./gradlew assembleDebug
+        run: ./gradlew test --console=plain
 
-      - name: Check Kotlin style
+      - name: Verify coverage thresholds (Kover)
         working-directory: ./GeTaTaPi
-        run: ./gradlew ktlintCheck
+        run: ./gradlew koverVerify --console=plain
+
+      - name: Check Kotlin style (ktlint)
+        working-directory: ./GeTaTaPi
+        run: ./gradlew ktlintCheck --console=plain
+
+      - name: Build debug APK
+        working-directory: ./GeTaTaPi
+        run: ./gradlew assembleDebug --console=plain
+
+      - name: Upload unit test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: |
+            GeTaTaPi/**/build/reports/tests/**
+            GeTaTaPi/**/build/reports/kover/**
+          if-no-files-found: ignore
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: GeTaTaPi/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: ignore
+
+  ui-tests:
+    name: Instrumented UI tests (emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install required SDK platform
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.1.0" "platform-tools"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Enable KVM group perms
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run Compose UI tests on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: cd GeTaTaPi && ./gradlew :presentation:connectedDebugAndroidTest --console=plain
+
+      - name: Upload instrumented test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: instrumented-test-reports
+          path: GeTaTaPi/presentation/build/reports/androidTests/**
+          if-no-files-found: ignore
