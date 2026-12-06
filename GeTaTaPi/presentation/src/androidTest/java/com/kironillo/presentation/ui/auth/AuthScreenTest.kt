@@ -1,7 +1,9 @@
 package com.kironillo.presentation.ui.auth
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -49,7 +51,7 @@ class AuthScreenTest {
         }
         compose.onAllNodes(hasSetTextAction())[0].performTextInput("user@example.com")
         compose.onAllNodes(hasSetTextAction())[1].performTextInput("secret1")
-        compose.onNodeWithText(string(R.string.auth_sign_in)).performClick()
+        compose.onNode(hasText(string(R.string.auth_sign_in)) and hasClickAction()).performClick()
 
         compose.waitUntil(TIMEOUT) { authenticated }
         assertTrue(authenticated)
@@ -67,7 +69,7 @@ class AuthScreenTest {
         }
         compose.onAllNodes(hasSetTextAction())[0].performTextInput("user@example.com")
         compose.onAllNodes(hasSetTextAction())[1].performTextInput("secret1")
-        compose.onNodeWithText(string(R.string.auth_sign_in)).performClick()
+        compose.onNode(hasText(string(R.string.auth_sign_in)) and hasClickAction()).performClick()
 
         compose.waitUntil(TIMEOUT) {
             compose.onAllNodesWithText("bad credentials").fetchSemanticsNodes().isNotEmpty()
@@ -82,7 +84,7 @@ class AuthScreenTest {
         compose.waitUntil(TIMEOUT) {
             compose.onAllNodesWithText(string(R.string.auth_login)).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText(string(R.string.auth_sign_in)).performClick()
+        compose.onNode(hasText(string(R.string.auth_sign_in)) and hasClickAction()).performClick()
 
         compose.waitUntil(TIMEOUT) {
             compose.onAllNodesWithText("Введите email").fetchSemanticsNodes().isNotEmpty()
@@ -100,7 +102,7 @@ class AuthScreenTest {
         compose.onNodeWithText(string(R.string.auth_no_account)).performClick()
 
         compose.onAllNodes(hasSetTextAction()).assertCountEquals(3)
-        compose.onNodeWithText(string(R.string.auth_register)).assertExists()
+        compose.onNode(hasText(string(R.string.auth_sign_up)) and hasClickAction()).assertExists()
     }
 
     private fun setContent(
