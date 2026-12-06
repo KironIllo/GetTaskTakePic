@@ -14,6 +14,14 @@ import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import javax.inject.Inject
 
+/**
+ * ViewModel экрана входа и регистрации.
+ *
+ * @property loginUseCase Сценарий входа.
+ * @property registerUseCase Сценарий регистрации.
+ * @property logoutUseCase Сценарий выхода.
+ * @property authRepository Репозиторий для восстановления сессии.
+ */
 @HiltViewModel
 class AuthViewModel
     @Inject
@@ -26,6 +34,7 @@ class AuthViewModel
         private val _uiState =
             MutableStateFlow<AuthUiState>(AuthUiState.CheckingSession)
 
+        /** Наблюдаемое состояние экрана аутентификации. */
         val uiState = _uiState.asStateFlow()
 
         init {
@@ -52,6 +61,12 @@ class AuthViewModel
             }
         }
 
+        /**
+         * Выполняет вход по email и паролю.
+         *
+         * @param email Введённый email; пробелы по краям удаляются.
+         * @param password Введённый пароль.
+         */
         fun login(
             email: String,
             password: String,
@@ -63,6 +78,12 @@ class AuthViewModel
             }
         }
 
+        /**
+         * Регистрирует нового пользователя.
+         *
+         * @param email Введённый email; пробелы по краям удаляются.
+         * @param password Введённый пароль.
+         */
         fun register(
             email: String,
             password: String,
@@ -94,6 +115,9 @@ class AuthViewModel
             }
         }
 
+        /**
+         * Завершает сессию пользователя.
+         */
         fun logout() {
             viewModelScope.launch {
                 try {
@@ -123,6 +147,9 @@ class AuthViewModel
             }
         }
 
+        /**
+         * Сбрасывает состояние экрана в исходное.
+         */
         fun resetState() {
             _uiState.value = AuthUiState.Idle
         }

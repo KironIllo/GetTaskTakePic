@@ -12,6 +12,14 @@ import com.kironillo.presentation.R
 import com.kironillo.presentation.ui.theme.GeTaTaPiDimens
 import com.kironillo.presentation.ui.theme.GeTaTaPiTheme
 
+/**
+ * Второстепенная кнопка с контурной рамкой.
+ *
+ * @param text Подпись кнопки.
+ * @param onClick Обработчик нажатия.
+ * @param modifier Модификатор кнопки.
+ * @param enabled Доступность кнопки для нажатия.
+ */
 @Composable
 fun SecondaryButton(
     text: String,

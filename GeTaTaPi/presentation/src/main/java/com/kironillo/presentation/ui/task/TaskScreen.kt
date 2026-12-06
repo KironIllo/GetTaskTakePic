@@ -58,6 +58,13 @@ import com.kironillo.presentation.ui.components.SecondaryButton
 import java.io.File
 import java.io.FileOutputStream
 
+/**
+ * Экран задания с выбором способа получения фотографии.
+ *
+ * @param task Текущее задание.
+ * @param onBack Колбэк возврата назад.
+ * @param onPhotoSelected Колбэк выбора или съёмки фотографии.
+ */
 @Composable
 fun TaskScreen(
     task: Task,
@@ -289,6 +296,12 @@ private fun TaskActions(
     }
 }
 
+/**
+ * Общий верхний бар экранов задания и проверки.
+ *
+ * @param onBack Колбэк возврата назад.
+ * @param title Необязательный заголовок экрана.
+ */
 @Composable
 internal fun TaskScreenHeader(
     onBack: () -> Unit,

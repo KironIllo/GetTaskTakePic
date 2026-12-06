@@ -18,6 +18,15 @@ import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Реализация репозитория заданий с сетевым источником и локальным кэшем.
+ *
+ * @property taskApi API заданий.
+ * @property topicApi API тем.
+ * @property taskDao DAO локального кэша заданий.
+ * @property errorHandler Преобразователь сетевых ошибок в доменные.
+ * @property networkConnectivity Проверка наличия подключения к интернету.
+ */
 @Singleton
 class TaskRepositoryImpl @Inject constructor(
     private val taskApi: TaskApi,
@@ -27,6 +36,13 @@ class TaskRepositoryImpl @Inject constructor(
     private val networkConnectivity: NetworkConnectivity,
 ) : TaskRepository {
 
+    /**
+     * Создаёт задание на сервере и добавляет его в локальный кэш.
+     *
+     * @param topic Идентификатор темы.
+     * @param difficulty Желаемая сложность задания.
+     * @return Созданное задание.
+     */
     override suspend fun createTask(
         topic: String,
         difficulty: TaskDifficulty,
@@ -48,6 +64,12 @@ class TaskRepositoryImpl @Inject constructor(
         }
     }
 
+    /**
+     * Возвращает задание по идентификатору, используя кэш при отсутствии сети.
+     *
+     * @param id Идентификатор задания.
+     * @return Задание или `null`, если оно не найдено.
+     */
     override suspend fun getTaskById(id: String): Task? {
         val cachedTask = taskDao.getTaskById(id)?.toDomain()
 
@@ -66,6 +88,11 @@ class TaskRepositoryImpl @Inject constructor(
         }
     }
 
+    /**
+     * Возвращает активные темы, отсортированные по порядку отображения.
+     *
+     * @return Список доступных тем.
+     */
     override suspend fun getTopics(): List<Topic> {
         try {
             return topicApi.getTopics().data.filter { it.isActive }.sortedBy { it.sortOrder }.map { Topic(it.id, it.title) }
@@ -76,6 +103,13 @@ class TaskRepositoryImpl @Inject constructor(
         }
     }
 
+    /**
+     * Возвращает задания с сервера, обновляя локальный кэш.
+     *
+     * При отсутствии сети или ошибке сервера возвращает сохранённый кэш.
+     *
+     * @return Список заданий.
+     */
     override suspend fun getTasks(): List<Task> {
         val cachedTasks = taskDao.getAllTasks().map { it.toDomain() }
 

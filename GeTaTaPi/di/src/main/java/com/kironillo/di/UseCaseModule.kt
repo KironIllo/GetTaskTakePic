@@ -11,24 +11,52 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
+/**
+ * Hilt-модуль сценариев работы с заданиями и статистикой.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 object UseCaseModule {
 
+    /**
+     * Создаёт сценарий загрузки заданий.
+     *
+     * @param taskRepository Репозиторий заданий.
+     * @return Сценарий загрузки заданий.
+     */
     @Provides
     fun provideGetTasksUseCase(
         taskRepository: TaskRepository,
     ): GetTasksUseCase {
         return GetTasksUseCase(taskRepository)
     }
+
+    /**
+     * Создаёт сценарий загрузки тем.
+     *
+     * @param taskRepository Репозиторий заданий.
+     * @return Сценарий загрузки тем.
+     */
     @Provides
     fun provideGetTopicsUseCase(taskRepository: TaskRepository): GetTopicsUseCase =
         GetTopicsUseCase(taskRepository)
 
+    /**
+     * Создаёт сценарий создания задания.
+     *
+     * @param taskRepository Репозиторий заданий.
+     * @return Сценарий создания задания.
+     */
     @Provides
     fun provideCreateTaskUseCase(taskRepository: TaskRepository): CreateTaskUseCase =
         CreateTaskUseCase(taskRepository)
 
+    /**
+     * Создаёт сценарий загрузки статистики пользователя.
+     *
+     * @param repository Репозиторий статистики пользователя.
+     * @return Сценарий загрузки статистики.
+     */
     @Provides
     fun provideGetUserStatisticsUseCase(
         repository: UserStatisticsRepository,

@@ -37,6 +37,12 @@ import com.kironillo.presentation.R
 import com.kironillo.presentation.viewmodel.AuthUiState
 import com.kironillo.presentation.viewmodel.AuthViewModel
 
+/**
+ * Экран входа и регистрации.
+ *
+ * @param onAuthenticated Колбэк успешной аутентификации.
+ * @param viewModel ViewModel аутентификации.
+ */
 @Composable
 fun AuthScreen(
     onAuthenticated: () -> Unit,

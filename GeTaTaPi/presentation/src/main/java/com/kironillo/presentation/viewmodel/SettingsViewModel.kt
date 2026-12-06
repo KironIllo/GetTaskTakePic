@@ -14,11 +14,25 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * Причина недоступности геолокации.
+ */
 enum class GeolocationIssue {
+    /** Нет разрешения на геолокацию. */
     PERMISSION,
+
+    /** Системная геолокация выключена. */
     GPS,
 }
 
+/**
+ * Состояние экрана настроек.
+ *
+ * @property isLoading Признак первоначальной загрузки настроек.
+ * @property geolocationEnabled Включена ли геолокация для фотографий.
+ * @property notificationsEnabled Включены ли уведомления.
+ * @property themeMode Выбранный режим темы.
+ */
 data class SettingsUiState(
     val isLoading: Boolean = true,
     val geolocationEnabled: Boolean = false,
@@ -26,6 +40,13 @@ data class SettingsUiState(
     val themeMode: String = "SYSTEM",
 )
 
+/**
+ * ViewModel экрана настроек.
+ *
+ * @property settingsRepository Репозиторий пользовательских настроек.
+ * @property permissionRepository Репозиторий аппаратных разрешений.
+ * @property locationProvider Провайдер состояния системной геолокации.
+ */
 @HiltViewModel
 class SettingsViewModel
     @Inject
@@ -35,6 +56,8 @@ class SettingsViewModel
         private val locationProvider: LocationProvider,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(SettingsUiState())
+
+        /** Наблюдаемое состояние экрана настроек. */
         val uiState = _uiState.asStateFlow()
 
         init {
@@ -50,6 +73,11 @@ class SettingsViewModel
             }
         }
 
+        /**
+         * Включает или выключает геолокацию для фотографий.
+         *
+         * @param enabled Новое значение настройки.
+         */
         fun setGeolocationEnabled(enabled: Boolean) {
             viewModelScope.launch {
                 settingsRepository.setGeolocationEnabled(enabled)
@@ -57,6 +85,11 @@ class SettingsViewModel
             }
         }
 
+        /**
+         * Включает или выключает уведомления.
+         *
+         * @param enabled Новое значение настройки.
+         */
         fun setNotificationsEnabled(enabled: Boolean) {
             viewModelScope.launch {
                 settingsRepository.setNotificationsEnabled(enabled)
@@ -64,6 +97,11 @@ class SettingsViewModel
             }
         }
 
+        /**
+         * Устанавливает режим темы оформления.
+         *
+         * @param mode Идентификатор режима темы.
+         */
         fun setThemeMode(mode: String) {
             viewModelScope.launch {
                 settingsRepository.setThemeMode(mode)
@@ -71,11 +109,21 @@ class SettingsViewModel
             }
         }
 
+        /**
+         * Проверяет, можно ли сейчас использовать геолокацию.
+         *
+         * @return `true`, если разрешение выдано и системная геолокация включена.
+         */
         fun canUseGeolocation(): Boolean {
             val permission = permissionRepository.getPermissionStatus(PermissionType.LOCATION)
             return permission == PermissionStatus.GRANTED && locationProvider.isSystemLocationEnabled()
         }
 
+        /**
+         * Возвращает причину недоступности геолокации.
+         *
+         * @return Причина недоступности или `null`, если геолокация доступна.
+         */
         fun geolocationUnavailableReason(): GeolocationIssue? {
             val permission = permissionRepository.getPermissionStatus(PermissionType.LOCATION)
             return when {

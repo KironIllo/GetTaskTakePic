@@ -19,10 +19,25 @@ import javax.inject.Inject
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
 
+/**
+ * Реализация провайдера геолокации через системный [LocationManager].
+ *
+ * Сначала использует последнюю известную точку, затем ждёт свежий фикс
+ * с таймаутом 10 секунд.
+ *
+ * @property context Контекст приложения для доступа к системному сервису.
+ */
 class LocationProviderImpl @Inject constructor(
     @param:ApplicationContext private val context: Context,
 ) : LocationProvider {
 
+    /**
+     * Возвращает текущие координаты устройства.
+     *
+     * Если разрешения нет или провайдеры отключены, возвращает `null`.
+     *
+     * @return Координаты или `null`, если определить местоположение не удалось.
+     */
     @SuppressLint("MissingPermission")
     override suspend fun getCurrentLocation(): GeoPoint? {
         val hasFine = ContextCompat.checkSelfPermission(
@@ -77,6 +92,12 @@ class LocationProviderImpl @Inject constructor(
             }
         }
     }
+
+    /**
+     * Проверяет, включена ли геолокация в системе.
+     *
+     * @return `true`, если системная геолокация включена.
+     */
     override fun isSystemLocationEnabled(): Boolean {
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

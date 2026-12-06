@@ -19,6 +19,14 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 
+/**
+ * ViewModel экрана проверки фотографии.
+ *
+ * @property submitPhotoUseCase Сценарий отправки фотографии.
+ * @property getSubmissionStatusUseCase Сценарий опроса статуса проверки.
+ * @property getCurrentLocationUseCase Сценарий получения геометки.
+ * @property getUserStatisticsUseCase Сценарий загрузки статистики после успеха.
+ */
 @HiltViewModel
 class ReviewViewModel
     @Inject
@@ -32,10 +40,21 @@ class ReviewViewModel
         private var pendingRequestIdentity: String? = null
         private val _uiState =
             MutableStateFlow<ReviewUiState>(ReviewUiState.Idle)
+
+        /** Наблюдаемое состояние проверки фотографии. */
         val uiState: StateFlow<ReviewUiState> = _uiState.asStateFlow()
 
         private var pollingJob: Job? = null
 
+        /**
+         * Отправляет фотографию и запускает опрос результата проверки.
+         *
+         * Повторный вызов для той же пары задания и фото использует прежний
+         * ключ идемпотентности.
+         *
+         * @param taskId Идентификатор задания.
+         * @param photoPath Локальный путь к фотографии.
+         */
         fun submitPhoto(
             taskId: String,
             photoPath: String,

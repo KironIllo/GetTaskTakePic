@@ -1,5 +1,18 @@
 package com.kironillo.domain.model
 
+/**
+ * Одна запись истории отправленных фотографий.
+ *
+ * @property id Идентификатор отправки.
+ * @property taskId Идентификатор задания, к которому относится фотография.
+ * @property storagePath Путь к фотографии в облачном хранилище.
+ * @property status Текущий статус обработки отправки.
+ * @property passed Результат проверки или `null`, пока проверка не завершена.
+ * @property feedback Комментарий проверяющей модели.
+ * @property confidence Уверенность модели в результате проверки.
+ * @property createdAt Дата создания отправки в ISO-формате.
+ * @property checkedAt Дата завершения проверки в ISO-формате или `null`.
+ */
 data class SubmissionHistoryItem(
     val id: String,
     val taskId: String,
@@ -12,6 +25,12 @@ data class SubmissionHistoryItem(
     val checkedAt: String?,
 )
 
+/**
+ * Страница истории отправок с курсором для загрузки следующей части.
+ *
+ * @property items Отправки на текущей странице.
+ * @property nextCursor Курсор следующей страницы или `null`, если данных больше нет.
+ */
 data class SubmissionHistoryPage(
     val items: List<SubmissionHistoryItem>,
     val nextCursor: String?,

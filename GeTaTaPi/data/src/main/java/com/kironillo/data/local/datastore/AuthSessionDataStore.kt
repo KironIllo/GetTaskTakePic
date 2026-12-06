@@ -9,6 +9,11 @@ import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Хранилище токенов и идентификатора пользователя в DataStore.
+ *
+ * @property dataStore Preferences-хранилище сессии.
+ */
 @Singleton
 class AuthSessionDataStore @Inject constructor(
     private val dataStore: DataStore<Preferences>,
@@ -20,6 +25,14 @@ class AuthSessionDataStore @Inject constructor(
         val EXPIRES_AT = longPreferencesKey("auth_expires_at")
     }
 
+    /**
+     * Сохраняет данные сессии.
+     *
+     * @param accessToken Токен доступа.
+     * @param refreshToken Токен обновления.
+     * @param userId Идентификатор пользователя или `null`, чтобы удалить его.
+     * @param expiresIn Время жизни токена в секундах или `null`, если срок неизвестен.
+     */
     suspend fun saveSession(
         accessToken: String,
         refreshToken: String,
@@ -41,15 +54,33 @@ class AuthSessionDataStore @Inject constructor(
         }
     }
 
+    /**
+     * Возвращает сохранённый токен доступа.
+     *
+     * @return Токен доступа или `null`, если он не сохранён.
+     */
     suspend fun getAccessToken(): String? =
         dataStore.data.first()[ACCESS_TOKEN]
 
+    /**
+     * Возвращает сохранённый токен обновления.
+     *
+     * @return Токен обновления или `null`, если он не сохранён.
+     */
     suspend fun getRefreshToken(): String? =
         dataStore.data.first()[REFRESH_TOKEN]
 
+    /**
+     * Возвращает идентификатор сохранённого пользователя.
+     *
+     * @return Идентификатор пользователя или `null`, если он не сохранён.
+     */
     suspend fun getUserId(): String? =
         dataStore.data.first()[USER_ID]
 
+    /**
+     * Удаляет все данные сохранённой сессии.
+     */
     suspend fun clearSession() {
         dataStore.edit { preferences ->
             preferences.remove(ACCESS_TOKEN)
@@ -58,6 +89,12 @@ class AuthSessionDataStore @Inject constructor(
             preferences.remove(EXPIRES_AT)
         }
     }
+
+    /**
+     * Проверяет, истёк ли токен доступа с учётом минутного запаса.
+     *
+     * @return `true`, если токен истёк или время его жизни неизвестно.
+     */
     suspend fun isTokenExpired(): Boolean {
         val expiresAt = dataStore.data.first()[EXPIRES_AT] ?: return true
 

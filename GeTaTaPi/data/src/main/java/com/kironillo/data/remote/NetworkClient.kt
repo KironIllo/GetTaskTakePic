@@ -6,8 +6,19 @@ import com.kironillo.data.remote.logging.createNetworkLoggingInterceptor
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
+/**
+ * Фабрика настроенного OkHttp-клиента приложения.
+ */
 object NetworkClient {
 
+    /**
+     * Создаёт OkHttp-клиент с авторизацией, таймаутами и отладочным логированием.
+     *
+     * @param tokenProvider Источник токена доступа.
+     * @param authenticator Обработчик обновления токена при ответе 401.
+     * @param isDebug Включает подробное сетевое логирование.
+     * @return Настроенный клиент OkHttp.
+     */
     fun create(
         tokenProvider: TokenProvider,
         authenticator: okhttp3.Authenticator,

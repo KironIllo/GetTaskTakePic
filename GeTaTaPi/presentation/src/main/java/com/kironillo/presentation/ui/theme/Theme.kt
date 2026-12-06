@@ -14,7 +14,13 @@ import androidx.compose.ui.platform.LocalContext
 
 private val LocalGeTaTaPiColors = staticCompositionLocalOf { LightGeTaTaPiColors }
 
+/**
+ * Точка доступа к семантическим цветам приложения.
+ */
 object GeTaTaPiTheme {
+    /**
+     * Текущие семантические цвета, соответствующие выбранной теме.
+     */
     val colors: GeTaTaPiColors
         @Composable get() = LocalGeTaTaPiColors.current
 }
@@ -47,6 +53,13 @@ private fun darkScheme() =
         error = DarkGeTaTaPiColors.error,
     )
 
+/**
+ * Применяет к содержимому тему GeTaTaPi: цвета, типографику и формы.
+ *
+ * @param darkTheme Использовать тёмную тему.
+ * @param dynamicColor Использовать динамические цвета системы на Android 12+.
+ * @param content Содержимое, которому предоставляется тема.
+ */
 @Suppress("DEPRECATION")
 @Composable
 fun GeTaTaPiTheme(

@@ -8,6 +8,15 @@ import okhttp3.Route
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * OkHttp Authenticator, обновляющий токен при получении ответа 401.
+ *
+ * Защищён блокировкой, чтобы параллельные запросы не выполняли обновление
+ * несколько раз одновременно.
+ *
+ * @property authRepository Репозиторий, выполняющий обновление токенов.
+ * @property tokenProvider Источник актуального токена доступа.
+ */
 @Singleton
 class SupabaseAuthenticator @Inject constructor(
     private val authRepository: AuthRepositoryImpl,
@@ -16,6 +25,13 @@ class SupabaseAuthenticator @Inject constructor(
 
     private val lock = Any()
 
+    /**
+     * Повторяет запрос с обновлённым токеном после ответа 401.
+     *
+     * @param route Маршрут исходного запроса.
+     * @param response Ответ сервера, требующий авторизации.
+     * @return Новый запрос с валидным токеном или `null`, если обновить токен не удалось.
+     */
     override fun authenticate(
         route: Route?,
         response: Response,

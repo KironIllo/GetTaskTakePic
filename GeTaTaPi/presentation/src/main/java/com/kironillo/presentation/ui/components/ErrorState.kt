@@ -20,7 +20,12 @@ import com.kironillo.presentation.R
 import com.kironillo.presentation.ui.theme.GeTaTaPiTheme
 
 /**
- * Единый вид сетевой ошибки: понятный текст + кнопка «Повторить».
+ * Единый вид сетевой ошибки: понятный текст и кнопка «Повторить».
+ *
+ * @param message Сообщение об ошибке для пользователя.
+ * @param onRetry Обработчик повторной попытки.
+ * @param modifier Модификатор контейнера.
+ * @param retryLabel Необязательная подпись кнопки повтора.
  */
 @Composable
 fun ErrorState(
@@ -49,6 +54,11 @@ fun ErrorState(
 
 /**
  * Компактная ошибка внутри экрана: текст и опциональная кнопка «Повторить».
+ *
+ * @param message Сообщение об ошибке.
+ * @param modifier Модификатор контейнера.
+ * @param onRetry Обработчик повтора или `null`, если повтор недоступен.
+ * @param retryLabel Необязательная подпись кнопки повтора.
  */
 @Composable
 fun InlineError(

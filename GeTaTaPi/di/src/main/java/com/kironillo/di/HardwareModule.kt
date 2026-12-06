@@ -10,15 +10,30 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
+/**
+ * Hilt-модуль аппаратных зависимостей.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class HardwareModule {
+    /**
+     * Связывает реализацию репозитория разрешений с доменным интерфейсом.
+     *
+     * @param impl Реализация репозитория разрешений.
+     * @return Доменный репозиторий разрешений.
+     */
     @Binds
     @Singleton
     abstract fun bindHardwarePermissionRepository(
         impl: HardwarePermissionRepositoryImpl
     ): HardwarePermissionRepository
 
+    /**
+     * Связывает реализацию провайдера геолокации с доменным интерфейсом.
+     *
+     * @param impl Реализация провайдера геолокации.
+     * @return Доменный провайдер геолокации.
+     */
     @Binds
     @Singleton
     abstract fun bindLocationProvider(

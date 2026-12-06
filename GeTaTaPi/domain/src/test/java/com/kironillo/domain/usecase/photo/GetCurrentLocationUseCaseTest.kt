@@ -8,6 +8,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+/**
+ * Тесты сценария получения координат с учётом настройки геолокации.
+ */
 class GetCurrentLocationUseCaseTest {
 
     @Test

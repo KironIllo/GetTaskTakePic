@@ -12,6 +12,11 @@ class GetCurrentLocationUseCase(
     private val locationProvider: LocationProvider,
     private val settingsRepository: SettingsRepository,
 ) {
+    /**
+     * Возвращает координаты для геометки, если пользователь включил геолокацию.
+     *
+     * @return Текущие координаты или `null`, если геометка отключена или недоступна.
+     */
     suspend operator fun invoke(): GeoPoint? {
         if (!settingsRepository.isGeolocationEnabled()) return null
         return locationProvider.getCurrentLocation()

@@ -51,6 +51,15 @@ import com.kironillo.presentation.viewmodel.ReviewViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/**
+ * Экран проверки выбранной фотографии и отображения результата.
+ *
+ * @param taskId Идентификатор задания.
+ * @param photoUri URI выбранной фотографии.
+ * @param onBack Колбэк возврата назад.
+ * @param onGoHome Переход на главный экран.
+ * @param viewModel ViewModel проверки фотографии.
+ */
 @Composable
 fun ReviewScreen(
     taskId: String,

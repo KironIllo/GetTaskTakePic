@@ -4,9 +4,18 @@ import com.kironillo.domain.model.PermissionStatus
 import com.kironillo.domain.model.PermissionType
 import com.kironillo.domain.repository.HardwarePermissionRepository
 
+/**
+ * Фейковый репозиторий разрешений с управляемыми статусами для unit-тестов.
+ */
 class FakeHardwarePermissionRepository : HardwarePermissionRepository {
     private val statuses = mutableMapOf<PermissionType, PermissionStatus>()
 
+    /**
+     * Задаёт статус разрешения, который будет возвращать фейк.
+     *
+     * @param type Тип разрешения.
+     * @param status Новый статус.
+     */
     fun setStatus(type: PermissionType, status: PermissionStatus) {
         statuses[type] = status
     }

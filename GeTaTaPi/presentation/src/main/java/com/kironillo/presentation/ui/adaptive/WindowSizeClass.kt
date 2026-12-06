@@ -29,21 +29,38 @@ fun ProvideWindowSizeClass(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalWindowSizeClass provides windowSizeClass, content = content)
 }
 
+/**
+ * Возвращает текущий класс ширины окна, по умолчанию Compact.
+ */
 @Composable
 fun currentWidthSizeClass(): WindowWidthSizeClass = LocalWindowSizeClass.current?.widthSizeClass ?: WindowWidthSizeClass.Compact
 
+/**
+ * Проверяет, что окно имеет компактную ширину.
+ */
 @Composable
 fun isCompactWidth(): Boolean = currentWidthSizeClass() == WindowWidthSizeClass.Compact
 
+/**
+ * Проверяет, что окно имеет расширенную ширину.
+ */
 @Composable
 fun isExpandedWidth(): Boolean = currentWidthSizeClass() == WindowWidthSizeClass.Expanded
 
+/**
+ * Проверяет, что окно имеет компактную высоту, например телефон в landscape.
+ */
 @Composable
 fun isCompactHeight(): Boolean = LocalWindowSizeClass.current?.heightSizeClass == WindowHeightSizeClass.Compact
 
 /**
  * Picks a column count for the current width class. Compact never gets fewer
  * than [compact] columns, so a phone keeps its original two-column grid.
+ *
+ * @param compact Число колонок для компактной ширины.
+ * @param medium Число колонок для средней ширины.
+ * @param expanded Число колонок для расширенной ширины.
+ * @return Число колонок, соответствующее текущему классу ширины.
  */
 @Composable
 fun adaptiveColumns(

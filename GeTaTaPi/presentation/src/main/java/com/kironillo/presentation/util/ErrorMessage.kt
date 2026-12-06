@@ -5,6 +5,11 @@ import com.kironillo.domain.result.DomainException
 
 private const val DEFAULT_ERROR_MESSAGE = "Не удалось выполнить запрос. Попробуйте ещё раз."
 
+/**
+ * Преобразует доменную ошибку в понятное пользователю сообщение.
+ *
+ * @return Текст ошибки для показа на экране.
+ */
 fun DomainError.toUserMessage(): String =
     when (this) {
         DomainError.Network -> "Нет подключения к интернету. Проверьте сеть и попробуйте снова."
@@ -17,6 +22,12 @@ fun DomainError.toUserMessage(): String =
         DomainError.Unknown -> DEFAULT_ERROR_MESSAGE
     }
 
+/**
+ * Преобразует исключение в понятное пользователю сообщение.
+ *
+ * @param fallback Сообщение по умолчанию, если у исключения нет текста.
+ * @return Текст ошибки для показа на экране.
+ */
 fun Throwable.toUserMessage(fallback: String = DEFAULT_ERROR_MESSAGE): String =
     when (this) {
         is DomainException -> domainError.toUserMessage()

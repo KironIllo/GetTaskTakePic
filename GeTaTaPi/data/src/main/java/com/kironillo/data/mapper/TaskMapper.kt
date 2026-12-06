@@ -5,6 +5,11 @@ import com.kironillo.data.remote.dto.TaskDto
 import com.kironillo.domain.model.Task
 import com.kironillo.domain.model.TaskDifficulty
 
+/**
+ * Преобразует DTO задания с сервера в доменную модель.
+ *
+ * @return Задание для слоя domain.
+ */
 fun TaskDto.toDomain(): Task {
     return Task(
         id = id,
@@ -15,6 +20,11 @@ fun TaskDto.toDomain(): Task {
 }
 
 
+/**
+ * Преобразует локальную сущность задания в доменную модель.
+ *
+ * @return Задание для слоя domain.
+ */
 fun TaskEntity.toDomain(): Task = Task(
     id = id,
     topic = topic,
@@ -22,6 +32,11 @@ fun TaskEntity.toDomain(): Task = Task(
     targetObject = targetObject,
 )
 
+/**
+ * Преобразует доменное задание в сущность для локального кэша.
+ *
+ * @return Сущность задания с текущим временем кэширования.
+ */
 fun Task.toEntity(): TaskEntity = TaskEntity(
     id = id,
     topic = topic,

@@ -13,6 +13,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kironillo.presentation.R
 
+/**
+ * Демонстрационный экран с примерами цветов, типографики и компонентов темы.
+ */
 @Composable
 fun ThemePreviewScreen() {
     Scaffold(

@@ -9,6 +9,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * Проверяет миграцию Room со схемы 1 на схему 2 с сохранением заданий.
+ */
 @RunWith(AndroidJUnit4::class)
 class DatabaseMigrationTest {
 

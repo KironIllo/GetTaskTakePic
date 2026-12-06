@@ -20,6 +20,10 @@ private val InterFontFamily =
         Font(R.font.inter_bold, FontWeight.Bold),
     )
 private val AppFontFamily = InterFontFamily
+
+/**
+ * Типографика приложения на основе шрифта Inter.
+ */
 val GeTaTaPiTypography =
     Typography(
         headlineSmall =

@@ -11,6 +11,9 @@ import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
+/**
+ * Тесты сценария сохранения фотографии и обработки ошибок репозитория.
+ */
 class SavePhotoUseCaseTest {
     @Test
     fun `invoke returns success when photo is saved`() = runBlocking {

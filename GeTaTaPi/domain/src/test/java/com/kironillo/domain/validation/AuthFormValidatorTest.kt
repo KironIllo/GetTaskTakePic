@@ -6,6 +6,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * Тесты валидации email, пароля и подтверждения пароля.
+ */
 class AuthFormValidatorTest {
     @Test
     fun `valid login form has no errors`() {

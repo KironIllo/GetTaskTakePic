@@ -9,6 +9,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.kironillo.presentation.R
 import com.kironillo.presentation.ui.theme.GeTaTaPiTheme
 
+/**
+ * Заголовок секции экрана.
+ *
+ * @param text Текст заголовка.
+ * @param modifier Модификатор заголовка.
+ */
 @Composable
 fun SectionTitle(
     text: String,

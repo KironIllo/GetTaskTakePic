@@ -27,15 +27,34 @@ import com.kironillo.presentation.ui.task.TaskScreen
 import com.kironillo.presentation.viewmodel.AuthUiState
 import com.kironillo.presentation.viewmodel.AuthViewModel
 
+/**
+ * Строковые маршруты экранов без параметров.
+ */
 object AppRoutes {
+    /** Экран входа и регистрации. */
     const val AUTH = "auth"
+
+    /** Главный экран с заданиями. */
     const val HOME = "home"
+
+    /** История отправленных фотографий. */
     const val HISTORY = "history"
+
+    /** Профиль пользователя. */
     const val PROFILE = "profile"
+
+    /** Настройки приложения. */
     const val SETTINGS = "settings"
+
+    /** Экран аппаратных разрешений. */
     const val PERMISSIONS = "permissions"
 }
 
+/**
+ * Корневой навигационный граф с проверкой состояния сессии.
+ *
+ * @param authViewModel ViewModel состояния аутентификации.
+ */
 @Composable
 fun AppNavGraph(authViewModel: AuthViewModel = hiltViewModel()) {
     val authState by authViewModel.uiState.collectAsState()
@@ -55,6 +74,11 @@ fun AppNavGraph(authViewModel: AuthViewModel = hiltViewModel()) {
     }
 }
 
+/**
+ * Основной NavHost приложения со всеми экранами и переходами между ними.
+ *
+ * @param startDestination Стартовый маршрут в зависимости от состояния сессии.
+ */
 @Composable
 private fun MainNavHost(startDestination: String) {
     val navController = rememberNavController()

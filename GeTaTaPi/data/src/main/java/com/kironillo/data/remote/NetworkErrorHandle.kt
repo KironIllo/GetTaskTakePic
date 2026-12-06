@@ -6,10 +6,21 @@ import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
 
+/**
+ * Преобразует сетевые и HTTP-исключения в доменные ошибки.
+ *
+ * @property connectivity Проверка подключения, помогающая отличить сетевую ошибку от серверной.
+ */
 class NetworkErrorHandler(
     private val connectivity: NetworkConnectivity,
 ) {
 
+    /**
+     * Сопоставляет исключение с типом доменной ошибки.
+     *
+     * @param exception Исключение сетевого слоя.
+     * @return Доменная ошибка, соответствующая исключению.
+     */
     fun mapError(exception: Throwable): DomainError {
         return when (exception) {
             is SocketTimeoutException -> DomainError.Timeout

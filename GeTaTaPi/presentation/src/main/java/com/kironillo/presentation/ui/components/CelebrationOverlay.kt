@@ -26,8 +26,11 @@ private data class ConfettiParticle(
 )
 
 /**
- * Lightweight confetti drawn with Canvas. Shown after a passed task to make the
- * success state feel rewarding without adding an animation dependency.
+ * Лёгкая анимация конфетти на Canvas, показываемая после успешного задания.
+ *
+ * Не требует сторонней библиотеки анимаций и использует цвета текущей темы.
+ *
+ * @param modifier Модификатор области отрисовки.
  */
 @Composable
 fun CelebrationOverlay(modifier: Modifier = Modifier) {

@@ -6,11 +6,21 @@ import com.kironillo.domain.result.DomainError
 import com.kironillo.domain.result.DomainException
 import com.kironillo.domain.result.DomainResult
 
+/**
+ * Сценарий получения прогресса пользователя.
+ *
+ * @property progressRepository Репозиторий прогресса.
+ */
 class GetProgressUseCase(
     private val progressRepository: ProgressRepository
-){
-    suspend operator fun invoke(): DomainResult<Progress>{
-        return try{
+) {
+    /**
+     * Загружает текущий прогресс и преобразует исключения в доменный результат.
+     *
+     * @return Прогресс пользователя или типизированная доменная ошибка.
+     */
+    suspend operator fun invoke(): DomainResult<Progress> {
+        return try {
             val progress = progressRepository.getProgress()
             DomainResult.Success(progress)
         } catch (exception: DomainException) {

@@ -5,6 +5,11 @@ import com.kironillo.data.remote.dto.SubmissionStatusDto
 import com.kironillo.domain.model.SubmissionHistoryItem
 import com.kironillo.domain.model.SubmissionResult
 
+/**
+ * Преобразует DTO статуса отправки в доменную модель результата.
+ *
+ * @return Результат проверки фотографии.
+ */
 fun SubmissionStatusDto.toDomain(): SubmissionResult = SubmissionResult(
     id = id,
     status = status,
@@ -16,6 +21,11 @@ fun SubmissionStatusDto.toDomain(): SubmissionResult = SubmissionResult(
     longitude = longitude
 )
 
+/**
+ * Преобразует DTO записи истории в доменную модель.
+ *
+ * @return Запись истории отправленных фотографий.
+ */
 fun SubmissionHistoryItemDto.toDomain(): SubmissionHistoryItem = SubmissionHistoryItem(
     id = id,
     taskId = taskId,

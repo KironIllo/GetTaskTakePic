@@ -70,6 +70,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.URL
 
+/**
+ * Экран истории отправленных фотографий с постраничной загрузкой.
+ *
+ * @param onBack Колбэк возврата назад.
+ * @param viewModel ViewModel истории отправок.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryScreen(

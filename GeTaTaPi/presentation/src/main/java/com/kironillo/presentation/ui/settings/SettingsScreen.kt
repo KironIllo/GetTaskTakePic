@@ -63,6 +63,13 @@ private val themeOptions =
         "DARK" to R.string.settings_theme_dark,
     )
 
+/**
+ * Экран настроек: геолокация, уведомления, тема и переход к разрешениям.
+ *
+ * @param onBack Колбэк возврата назад.
+ * @param onNavigateToPermissions Переход к управлению разрешениями.
+ * @param viewModel ViewModel настроек.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(

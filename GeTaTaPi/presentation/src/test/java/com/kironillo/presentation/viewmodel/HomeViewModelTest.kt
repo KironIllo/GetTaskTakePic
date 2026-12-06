@@ -29,6 +29,9 @@ import org.junit.Test
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 
+/**
+ * Тесты состояний главного экрана: загрузка, контент, пустой список и ошибка.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
     @get:Rule
@@ -155,6 +158,11 @@ class HomeViewModelTest {
     }
 }
 
+/**
+ * JUnit-правило, подменяющее главный диспетчер корутин на тестовый.
+ *
+ * @property dispatcher Тестовый диспетчер, используемый во время теста.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainDispatcherRule(
     val dispatcher: TestDispatcher = StandardTestDispatcher(),

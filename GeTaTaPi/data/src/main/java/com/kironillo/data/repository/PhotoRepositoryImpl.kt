@@ -23,6 +23,16 @@ import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
 
+/**
+ * Реализация репозитория фотографий поверх Supabase Storage и API отправок.
+ *
+ * @property context Контекст приложения для чтения файлов через ContentResolver.
+ * @property authSessionDataStore Хранилище сессии, из которого берётся идентификатор пользователя.
+ * @property storageApi API объектного хранилища фотографий.
+ * @property submissionApi API отправок на проверку.
+ * @property errorHandler Преобразователь сетевых ошибок в доменные.
+ * @property supabaseUrl Базовый URL проекта Supabase.
+ */
 @Singleton
 class PhotoRepositoryImpl @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -33,6 +43,16 @@ class PhotoRepositoryImpl @Inject constructor(
     @param:Named("supabaseUrl") private val supabaseUrl: String,
 ) : PhotoRepository {
 
+    /**
+     * Загружает фотографию в хранилище и создаёт отправку на проверку.
+     *
+     * @param taskId Идентификатор задания.
+     * @param photoPath Локальный путь к фотографии.
+     * @param idempotencyKey Ключ идемпотентности.
+     * @param latitude Широта точки съёмки или `null`.
+     * @param longitude Долгота точки съёмки или `null`.
+     * @return Идентификатор созданной отправки.
+     */
     override suspend fun submitPhoto(
         taskId: String,
         photoPath: String,
@@ -110,12 +130,24 @@ class PhotoRepositoryImpl @Inject constructor(
         return submission.id
     }
 
+    /**
+     * Возвращает текущий статус проверки отправленной фотографии.
+     *
+     * @param submissionId Идентификатор отправки.
+     * @return Результат проверки фотографии.
+     */
     override suspend fun getSubmissionStatus(
         submissionId: String,
     ): SubmissionResult = mapNetworkErrors {
         submissionApi.getSubmission(submissionId).toDomain()
     }
 
+    /**
+     * Формирует публичную ссылку на фотографию в хранилище.
+     *
+     * @param storagePath Путь к фотографии в хранилище.
+     * @return Подписанный URL фотографии.
+     */
     override suspend fun getPhotoUrl(storagePath: String): String = mapNetworkErrors {
         val response = storageApi.createSignedUrl(
             path = storagePath,
@@ -132,6 +164,13 @@ class PhotoRepositoryImpl @Inject constructor(
         }
     }
 
+    /**
+     * Возвращает страницу истории отправленных фотографий.
+     *
+     * @param limit Максимальное число записей на странице.
+     * @param cursor Курсор следующей страницы или `null`.
+     * @return Страница истории отправок.
+     */
     override suspend fun getSubmissionHistory(
         limit: Int,
         cursor: String?,
@@ -147,6 +186,13 @@ class PhotoRepositoryImpl @Inject constructor(
         )
     }
 
+    /**
+     * Проверка фотографии через этот репозиторий не поддерживается.
+     *
+     * Проверка выполняется на сервере после отправки задания.
+     *
+     * @throws UnsupportedOperationException Всегда.
+     */
     override suspend fun checkPhoto(
         topic: String,
         photoPath: String,
@@ -156,6 +202,13 @@ class PhotoRepositoryImpl @Inject constructor(
         )
     }
 
+    /**
+     * Локальное сохранение фотографии через этот репозиторий не поддерживается.
+     *
+     * Для отправки фотографии используйте [submitPhoto].
+     *
+     * @throws UnsupportedOperationException Всегда.
+     */
     override suspend fun savePhoto(
         photoPath: String,
         latitude: Double?,

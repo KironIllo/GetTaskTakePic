@@ -70,6 +70,18 @@ import com.kironillo.presentation.ui.components.InlineError
 import com.kironillo.presentation.viewmodel.HomeUiState
 import com.kironillo.presentation.viewmodel.HomeViewModel
 
+/**
+ * Главный экран приложения с заданиями, темами и статистикой.
+ *
+ * Связывает состояние [HomeViewModel] с адаптивным stateless-контентом.
+ *
+ * @param onLogout Колбэк выхода из аккаунта.
+ * @param onTaskSelected Колбэк выбора задания.
+ * @param viewModel ViewModel главного экрана.
+ * @param onHistory Переход к истории отправок.
+ * @param onProfile Переход к профилю.
+ * @param onSettings Переход к настройкам.
+ */
 @Composable
 fun HomeScreen(
     onLogout: () -> Unit,

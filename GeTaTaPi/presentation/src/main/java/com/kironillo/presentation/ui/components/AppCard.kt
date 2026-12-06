@@ -14,6 +14,12 @@ import com.kironillo.presentation.R
 import com.kironillo.presentation.ui.theme.GeTaTaPiDimens
 import com.kironillo.presentation.ui.theme.GeTaTaPiTheme
 
+/**
+ * Базовая карточка приложения с едиными формой, цветом и внутренними отступами.
+ *
+ * @param modifier Модификатор внешнего контейнера.
+ * @param content Содержимое карточки.
+ */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,

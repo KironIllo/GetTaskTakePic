@@ -15,6 +15,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * ViewModel экрана истории отправленных фотографий.
+ *
+ * @property getSubmissionHistory Сценарий загрузки истории.
+ * @property getUserStatistics Сценарий загрузки статистики.
+ * @property photoRepository Репозиторий фотографий для получения URL снимков.
+ */
 @HiltViewModel
 class HistoryViewModel
     @Inject
@@ -26,12 +33,17 @@ class HistoryViewModel
         private val _uiState =
             MutableStateFlow<HistoryUiState>(HistoryUiState.Loading)
 
+        /** Наблюдаемое состояние истории отправок. */
         val uiState = _uiState.asStateFlow()
 
         private val _statistics = MutableStateFlow<UserStatistics?>(null)
+
+        /** Статистика пользователя или `null`, пока она не загружена. */
         val statistics = _statistics.asStateFlow()
 
         private val _statisticsError = MutableStateFlow<String?>(null)
+
+        /** Ошибка загрузки статистики или `null`. */
         val statisticsError = _statisticsError.asStateFlow()
 
         private var nextCursor: String? = null
@@ -46,6 +58,9 @@ class HistoryViewModel
             loadStatistics()
         }
 
+        /**
+         * Загружает статистику пользователя.
+         */
         fun loadStatistics() {
             viewModelScope.launch {
                 _statisticsError.value = null
@@ -57,6 +72,9 @@ class HistoryViewModel
             }
         }
 
+        /**
+         * Загружает первую страницу истории отправок.
+         */
         fun loadHistory() {
             if (isRequestInProgress) return
 
@@ -90,6 +108,9 @@ class HistoryViewModel
             }
         }
 
+        /**
+         * Догружает следующую страницу истории, если она есть.
+         */
         fun loadNextPage() {
             val current =
                 _uiState.value as? HistoryUiState.Success
@@ -152,5 +173,11 @@ class HistoryViewModel
             }
         }
 
+        /**
+         * Возвращает публичную ссылку на фотографию из истории.
+         *
+         * @param storagePath Путь к фотографии в хранилище.
+         * @return URL фотографии.
+         */
         suspend fun getPhotoUrl(storagePath: String): String = photoRepository.getPhotoUrl(storagePath)
     }

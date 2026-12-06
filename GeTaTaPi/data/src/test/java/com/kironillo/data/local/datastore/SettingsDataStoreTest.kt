@@ -7,6 +7,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * Тесты чтения и сохранения настроек в [SettingsDataStore].
+ */
 class SettingsDataStoreTest {
 
     @Test

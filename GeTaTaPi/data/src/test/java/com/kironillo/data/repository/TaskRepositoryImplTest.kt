@@ -19,6 +19,9 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.io.IOException
 
+/**
+ * Тесты репозитория заданий: кэширование, офлайн-режим и обработка ошибок.
+ */
 class TaskRepositoryImplTest {
 
     private val api = FakeTaskApi()

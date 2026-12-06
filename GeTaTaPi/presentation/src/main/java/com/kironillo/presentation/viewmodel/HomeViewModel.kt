@@ -20,6 +20,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * ViewModel главного экрана: задания, темы, статистика и выход из аккаунта.
+ *
+ * @property getTasksUseCase Сценарий загрузки заданий.
+ * @property createTaskUseCase Сценарий создания задания.
+ * @property getTopicsUseCase Сценарий загрузки тем.
+ * @property getUserStatisticsUseCase Сценарий загрузки статистики.
+ * @property logoutUseCase Сценарий выхода из аккаунта.
+ */
 @HiltViewModel
 class HomeViewModel
     @Inject
@@ -32,24 +41,44 @@ class HomeViewModel
     ) : ViewModel() {
         private var lastLoadAttemptAt = 0L
         private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
+
+        /** Наблюдаемое состояние списка заданий. */
         val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
         private val _topics = MutableStateFlow<List<Topic>>(emptyList())
+
+        /** Доступные темы заданий. */
         val topics: StateFlow<List<Topic>> = _topics.asStateFlow()
         private val _selectedTopicId = MutableStateFlow<String?>(null)
+
+        /** Идентификатор выбранной темы или `null`. */
         val selectedTopicId: StateFlow<String?> = _selectedTopicId.asStateFlow()
         private val _topicsError = MutableStateFlow<String?>(null)
+
+        /** Ошибка загрузки тем или `null`. */
         val topicsError: StateFlow<String?> = _topicsError.asStateFlow()
         private val _selectedDifficulty = MutableStateFlow(TaskDifficulty.EASY)
+
+        /** Выбранная сложность нового задания. */
         val selectedDifficulty: StateFlow<TaskDifficulty> = _selectedDifficulty.asStateFlow()
         private val _isCreatingTask = MutableStateFlow(false)
+
+        /** Признак создания задания. */
         val isCreatingTask: StateFlow<Boolean> = _isCreatingTask.asStateFlow()
         private val _createTaskError = MutableStateFlow<String?>(null)
+
+        /** Ошибка создания задания или `null`. */
         val createTaskError: StateFlow<String?> = _createTaskError.asStateFlow()
         private val _logoutError = MutableStateFlow<String?>(null)
+
+        /** Ошибка выхода из аккаунта или `null`. */
         val logoutError: StateFlow<String?> = _logoutError.asStateFlow()
         private val _isLoggingOut = MutableStateFlow(false)
+
+        /** Признак выполнения выхода из аккаунта. */
         val isLoggingOut: StateFlow<Boolean> = _isLoggingOut.asStateFlow()
         private val _statistics = MutableStateFlow<UserStatistics?>(null)
+
+        /** Статистика пользователя или `null`, пока она не загружена. */
         val statistics: StateFlow<UserStatistics?> = _statistics.asStateFlow()
 
         init {
@@ -58,6 +87,9 @@ class HomeViewModel
             loadStatistics()
         }
 
+        /**
+         * Загружает список доступных тем.
+         */
         fun loadTopics() =
             viewModelScope.launch {
                 _topicsError.value = null
@@ -70,15 +102,30 @@ class HomeViewModel
                 }
             }
 
+        /**
+         * Выбирает тему для нового задания.
+         *
+         * @param id Идентификатор темы.
+         */
         fun selectTopic(id: String) {
             _selectedTopicId.value = id
             _createTaskError.value = null
         }
 
+        /**
+         * Выбирает сложность нового задания.
+         *
+         * @param value Новый уровень сложности.
+         */
         fun selectDifficulty(value: TaskDifficulty) {
             _selectedDifficulty.value = value
         }
 
+        /**
+         * Создаёт задание по выбранной теме и сложности.
+         *
+         * @param onCreated Колбэк с созданным заданием.
+         */
         fun createTask(onCreated: (Task) -> Unit) {
             val topicId =
                 _selectedTopicId.value ?: run {
@@ -103,8 +150,14 @@ class HomeViewModel
             }
         }
 
+        /**
+         * Загружает задания с индикатором загрузки.
+         */
         fun loadTasks() = loadTasks(showLoading = true)
 
+        /**
+         * Загружает статистику пользователя.
+         */
         fun loadStatistics() {
             viewModelScope.launch {
                 when (val result = getUserStatisticsUseCase()) {
@@ -114,6 +167,9 @@ class HomeViewModel
             }
         }
 
+        /**
+         * Обновляет задания и статистику с ограничением частоты запросов.
+         */
         fun refreshTasks() {
             loadStatistics()
             val now = System.currentTimeMillis()
@@ -139,6 +195,11 @@ class HomeViewModel
             }
         }
 
+        /**
+         * Выполняет выход из аккаунта.
+         *
+         * @param onSuccess Колбэк, вызываемый после успешного выхода.
+         */
         fun logout(onSuccess: () -> Unit) {
             if (_isLoggingOut.value) return
             viewModelScope.launch {

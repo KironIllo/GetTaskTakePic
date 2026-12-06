@@ -10,6 +10,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * ViewModel экрана профиля пользователя.
+ *
+ * @property logoutUseCase Сценарий выхода из аккаунта.
+ * @property authRepository Репозиторий для получения идентификатора пользователя.
+ */
 @HiltViewModel
 class ProfileViewModel
     @Inject
@@ -18,12 +24,18 @@ class ProfileViewModel
         private val authRepository: AuthRepository,
     ) : ViewModel() {
         private val _userId = MutableStateFlow("")
+
+        /** Идентификатор текущего пользователя для отображения в профиле. */
         val userId = _userId.asStateFlow()
 
         private val _isLoggingOut = MutableStateFlow(false)
+
+        /** Признак выполнения выхода из аккаунта. */
         val isLoggingOut = _isLoggingOut.asStateFlow()
 
         private val _logoutError = MutableStateFlow<String?>(null)
+
+        /** Ошибка выхода из аккаунта или `null`. */
         val logoutError = _logoutError.asStateFlow()
 
         init {
@@ -33,6 +45,11 @@ class ProfileViewModel
             }
         }
 
+        /**
+         * Выполняет выход из аккаунта.
+         *
+         * @param onSuccess Колбэк, вызываемый после успешного выхода.
+         */
         fun logout(onSuccess: () -> Unit) {
             if (_isLoggingOut.value) return
             viewModelScope.launch {

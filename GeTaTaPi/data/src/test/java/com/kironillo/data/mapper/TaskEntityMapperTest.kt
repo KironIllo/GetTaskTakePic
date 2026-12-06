@@ -7,6 +7,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * Тесты взаимного маппинга локальной сущности задания и доменной модели.
+ */
 class TaskEntityMapperTest {
 
     @Test

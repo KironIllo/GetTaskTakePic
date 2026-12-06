@@ -8,10 +8,20 @@ import android.net.NetworkCapabilities
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
+/**
+ * Проверка подключения к интернету через системный [ConnectivityManager].
+ *
+ * @property context Контекст приложения.
+ */
 class AndroidNetworkConnectivity @Inject constructor(
     @param:ApplicationContext private val context: Context,
 ) : NetworkConnectivity {
 
+    /**
+     * Проверяет, есть ли активное подключение с доступом в интернет.
+     *
+     * @return `true`, если сеть подключена и прошла проверку системы.
+     */
     @SuppressLint("MissingPermission")
     override fun isConnected(): Boolean {
         val connectivityManager =

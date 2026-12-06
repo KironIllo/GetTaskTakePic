@@ -10,12 +10,28 @@ import retrofit2.HttpException
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Реализация репозитория аутентификации поверх Supabase Auth.
+ *
+ * Сохраняет токены в [AuthSessionDataStore] и поддерживает восстановление сессии
+ * в офлайн-режиме, пока сервер не подтвердит её недействительность.
+ *
+ * @property authApi Retrofit-клиент аутентификации.
+ * @property sessionDataStore Хранилище токенов и идентификатора пользователя.
+ */
 @Singleton
 class AuthRepositoryImpl @Inject constructor(
     private val authApi: AuthApi,
     private val sessionDataStore: AuthSessionDataStore,
 ) : AuthRepository {
 
+    /**
+     * Регистрирует пользователя и сохраняет сессию, если она выдана сразу.
+     *
+     * @param email Email нового пользователя.
+     * @param password Пароль нового пользователя.
+     * @return Активная сессия или требование подтвердить email.
+     */
     override suspend fun register(
         email: String,
         password: String,
@@ -47,6 +63,13 @@ class AuthRepositoryImpl @Inject constructor(
         return AuthRegistrationResult.Authenticated(userId)
     }
 
+    /**
+     * Выполняет вход и сохраняет полученную сессию.
+     *
+     * @param email Email пользователя.
+     * @param password Пароль пользователя.
+     * @return Идентификатор аутентифицированного пользователя.
+     */
     override suspend fun login(
         email: String,
         password: String,
@@ -73,14 +96,27 @@ class AuthRepositoryImpl @Inject constructor(
         return userId
     }
 
+    /**
+     * Удаляет сохранённую сессию.
+     */
     override suspend fun logout() {
         sessionDataStore.clearSession()
     }
 
+    /**
+     * Возвращает сохранённый идентификатор пользователя.
+     *
+     * @return Идентификатор пользователя или `null`, если сессии нет.
+     */
     override suspend fun getUserId(): String? {
         return sessionDataStore.getUserId()
     }
 
+    /**
+     * Восстанавливает локальную сессию и при возможности проверяет её на сервере.
+     *
+     * @return Идентификатор пользователя или `null`, если сессия недействительна.
+     */
     override suspend fun restoreSession(): String? {
         val userId = sessionDataStore.getUserId() ?: return null
         val accessToken = sessionDataStore.getAccessToken()
@@ -140,6 +176,11 @@ class AuthRepositoryImpl @Inject constructor(
         )
     }
 
+    /**
+     * Обновляет пару токенов по refresh-токену.
+     *
+     * @return `true`, если токены успешно обновлены и сохранены.
+     */
     suspend fun refreshSession(): Boolean {
         val refreshToken = sessionDataStore.getRefreshToken()
             ?: return false

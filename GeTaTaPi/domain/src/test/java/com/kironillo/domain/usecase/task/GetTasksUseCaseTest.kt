@@ -11,6 +11,9 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/**
+ * Тесты сценария загрузки списка заданий, включая пустой и ошибочный ответы.
+ */
 class GetTasksUseCaseTest {
 
     @Test

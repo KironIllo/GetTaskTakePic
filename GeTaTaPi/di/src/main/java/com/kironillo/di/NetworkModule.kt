@@ -31,16 +31,32 @@ import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Named
 import javax.inject.Singleton
 
+/**
+ * Hilt-модуль сетевого слоя: Retrofit-клиенты, API и обработка ошибок.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
+    /**
+     * Предоставляет провайдер токена доступа.
+     *
+     * @param implementation Реализация провайдера на DataStore.
+     * @return Провайдер токена.
+     */
     @Provides
     @Singleton
     fun provideTokenProvider(
         implementation: DataStoreTokenProvider,
     ): TokenProvider = implementation
 
+    /**
+     * Создаёт основной Retrofit-клиент API приложения.
+     *
+     * @param tokenProvider Источник токена доступа.
+     * @param authenticator Обработчик обновления токена.
+     * @return Retrofit-клиент основного API.
+     */
     @Provides
     @Singleton
     fun provideRetrofit(
@@ -53,12 +69,24 @@ object NetworkModule {
         authenticator = authenticator
     )
 
+    /**
+     * Создаёт сценарий отправки фотографии.
+     *
+     * @param photoRepository Репозиторий фотографий.
+     * @return Сценарий отправки фотографии.
+     */
     @Provides
     @Singleton
     fun provideSubmitPhotoUseCase(
         photoRepository: PhotoRepository,
     ): SubmitPhotoUseCase = SubmitPhotoUseCase(photoRepository)
 
+    /**
+     * Создаёт сценарий получения статуса отправки.
+     *
+     * @param photoRepository Репозиторий фотографий.
+     * @return Сценарий получения статуса.
+     */
     @Provides
     @Singleton
     fun provideGetSubmissionStatusUseCase(
@@ -66,37 +94,80 @@ object NetworkModule {
     ): GetSubmissionStatusUseCase =
         GetSubmissionStatusUseCase(photoRepository)
 
+    /**
+     * Создаёт API заданий.
+     *
+     * @param retrofit Основной Retrofit-клиент.
+     * @return API заданий.
+     */
     @Provides
     @Singleton
     fun provideTaskApi(retrofit: Retrofit): TaskApi =
         retrofit.create(TaskApi::class.java)
 
+    /**
+     * Создаёт API тем.
+     *
+     * @param retrofit Основной Retrofit-клиент.
+     * @return API тем.
+     */
     @Provides
     @Singleton
     fun provideTopicApi(retrofit: Retrofit): TopicApi =
         retrofit.create(TopicApi::class.java)
 
+    /**
+     * Создаёт API отправок фотографий.
+     *
+     * @param retrofit Основной Retrofit-клиент.
+     * @return API отправок.
+     */
     @Provides
     @Singleton
     fun provideSubmissionApi(retrofit: Retrofit): SubmissionApi =
         retrofit.create(SubmissionApi::class.java)
 
+    /**
+     * Создаёт API статистики.
+     *
+     * @param retrofit Основной Retrofit-клиент.
+     * @return API статистики.
+     */
     @Provides
     @Singleton
     fun provideStatisticsApi(retrofit: Retrofit): StatisticsApi =
         retrofit.create(StatisticsApi::class.java)
 
+    /**
+     * Предоставляет репозиторий фотографий.
+     *
+     * @param implementation Реализация репозитория фотографий.
+     * @return Доменный репозиторий фотографий.
+     */
     @Provides
     @Singleton
     fun providePhotoRepository(
         implementation: PhotoRepositoryImpl,
     ): PhotoRepository = implementation
 
+    /**
+     * Предоставляет базовый URL Supabase.
+     *
+     * @return URL проекта Supabase.
+     */
     @Provides
     @Singleton
     @Named("supabaseUrl")
     fun provideSupabaseUrl(): String = BuildConfig.SUPABASE_URL
 
+    /**
+     * Создаёт Retrofit-клиент для Supabase Storage.
+     *
+     * @param tokenProvider Источник токена доступа.
+     * @param authenticator Обработчик обновления токена.
+     * @param loggingInterceptor Перехватчик логирования запросов.
+     * @return Retrofit-клиент Storage API.
+     */
     @Provides
     @Singleton
     @Named("storageRetrofit")
@@ -124,24 +195,47 @@ object NetworkModule {
             .build()
     }
 
+    /**
+     * Создаёт API объектного хранилища.
+     *
+     * @param retrofit Retrofit-клиент Storage API.
+     * @return API хранилища.
+     */
     @Provides
     @Singleton
     fun provideStorageApi(
         @Named("storageRetrofit") retrofit: Retrofit,
     ): StorageApi = retrofit.create(StorageApi::class.java)
 
+    /**
+     * Предоставляет проверку сетевого подключения.
+     *
+     * @param implementation Реализация на ConnectivityManager.
+     * @return Проверка подключения.
+     */
     @Provides
     @Singleton
     fun provideNetworkConnectivity(
         implementation: AndroidNetworkConnectivity,
     ): NetworkConnectivity = implementation
 
+    /**
+     * Создаёт обработчик сетевых ошибок.
+     *
+     * @param connectivity Проверка подключения.
+     * @return Обработчик сетевых ошибок.
+     */
     @Provides
     @Singleton
     fun provideNetworkErrorHandler(
         connectivity: NetworkConnectivity,
     ): NetworkErrorHandler = NetworkErrorHandler(connectivity)
 
+    /**
+     * Создаёт перехватчик логирования для Storage API.
+     *
+     * @return HTTP-перехватчик с уровнем BODY.
+     */
     @Provides
     @Singleton
     fun provideLoggingInterceptor(): HttpLoggingInterceptor =
@@ -156,6 +250,11 @@ object NetworkModule {
         redactHeader("Cookie")
     }
 
+    /**
+     * Создаёт Retrofit-клиент Supabase Auth.
+     *
+     * @return Retrofit-клиент Auth API.
+     */
     @Provides
     @Singleton
     @Named("authRetrofit")
@@ -177,12 +276,24 @@ object NetworkModule {
             .build()
     }
 
+    /**
+     * Создаёт API аутентификации.
+     *
+     * @param retrofit Retrofit-клиент Auth API.
+     * @return API аутентификации.
+     */
     @Provides
     @Singleton
     fun provideAuthApi(
         @Named("authRetrofit") retrofit: Retrofit,
     ): AuthApi = retrofit.create(AuthApi::class.java)
 
+    /**
+     * Предоставляет OkHttp Authenticator для обновления токенов.
+     *
+     * @param implementation Реализация Supabase-аутентификатора.
+     * @return OkHttp Authenticator.
+     */
     @Provides
     @Singleton
     fun provideSupabaseAuthenticator(

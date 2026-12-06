@@ -44,6 +44,12 @@ import com.kironillo.presentation.R
 import com.kironillo.presentation.ui.adaptive.currentWidthSizeClass
 import com.kironillo.presentation.viewmodel.PermissionsViewModel
 
+/**
+ * Экран управления аппаратными разрешениями камеры и геолокации.
+ *
+ * @param onBack Колбэк возврата назад.
+ * @param viewModel ViewModel статусов разрешений.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PermissionsScreen(

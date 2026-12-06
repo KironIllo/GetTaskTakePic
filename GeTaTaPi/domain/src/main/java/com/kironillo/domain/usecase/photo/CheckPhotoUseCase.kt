@@ -6,9 +6,21 @@ import com.kironillo.domain.result.DomainError
 import com.kironillo.domain.result.DomainException
 import com.kironillo.domain.result.DomainResult
 
+/**
+ * Сценарий проверки фотографии на соответствие теме задания.
+ *
+ * @property photoRepository Репозиторий фотографий.
+ */
 class CheckPhotoUseCase(
     private val photoRepository: PhotoRepository
 ) {
+    /**
+     * Проверяет фотографию и преобразует исключения в доменный результат.
+     *
+     * @param topic Тема задания.
+     * @param photoPath Локальный путь к фотографии.
+     * @return Успешный ответ проверки или типизированная доменная ошибка.
+     */
     suspend operator fun invoke(
         topic: String,
         photoPath: String,

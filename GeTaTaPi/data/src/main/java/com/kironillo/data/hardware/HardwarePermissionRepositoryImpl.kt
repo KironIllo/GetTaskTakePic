@@ -17,11 +17,26 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
+/**
+ * Реализация репозитория разрешений на основе Android runtime permissions.
+ *
+ * Факт предыдущего запроса сохраняется в DataStore, чтобы отличить обычный отказ
+ * от отказа с выбранным «больше не спрашивать».
+ *
+ * @property context Контекст приложения, используемый для проверки разрешений.
+ * @property dataStore Хранилище отметок о ранее запрошенных разрешениях.
+ */
 class HardwarePermissionRepositoryImpl @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val dataStore: DataStore<Preferences>,
 ) : HardwarePermissionRepository {
 
+    /**
+     * Возвращает статус разрешения с учётом системного диалога и прошлых запросов.
+     *
+     * @param type Тип проверяемого разрешения.
+     * @return Текущий статус разрешения.
+     */
     override fun getPermissionStatus(type: PermissionType): PermissionStatus {
         val granted = ContextCompat.checkSelfPermission(context, type.manifestName) ==
             PackageManager.PERMISSION_GRANTED
@@ -37,18 +52,35 @@ class HardwarePermissionRepositoryImpl @Inject constructor(
         }
     }
 
+    /**
+     * Проверяет, запрашивалось ли разрешение ранее.
+     *
+     * @param type Тип разрешения.
+     * @return `true`, если приложение уже запрашивало это разрешение.
+     */
     override fun wasRequestedBefore(type: PermissionType): Boolean {
         return runBlocking {
             dataStore.data.first()[requestedKey(type)] ?: false
         }
     }
 
+    /**
+     * Сохраняет отметку о том, что разрешение было запрошено.
+     *
+     * @param type Тип разрешения.
+     */
     override suspend fun markAsRequested(type: PermissionType) {
         dataStore.edit { it[requestedKey(type)] = true }
     }
 
     private fun requestedKey(type: PermissionType) = booleanPreferencesKey("perm_requested_${type.name}")
 
+    /**
+     * Возвращает пользовательское обоснование запроса разрешения.
+     *
+     * @param type Тип разрешения.
+     * @return Текст, объясняющий необходимость доступа.
+     */
     override fun getRationale(type: PermissionType): String {
         return when (type) {
             PermissionType.CAMERA -> "Для того, чтобы делать фотографии заданий, приложению нужен доступ к камере."
@@ -56,6 +88,12 @@ class HardwarePermissionRepositoryImpl @Inject constructor(
         }
     }
 
+    /**
+     * Проверяет, отклонено ли разрешение навсегда.
+     *
+     * @param type Тип разрешения.
+     * @return `true`, если разрешение отклонено навсегда.
+     */
     override fun isPermanentlyDenied(type: PermissionType): Boolean {
         return getPermissionStatus(type) == PermissionStatus.PERMANENTLY_DENIED
     }

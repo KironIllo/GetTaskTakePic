@@ -9,6 +9,9 @@ import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
+/**
+ * Тесты сценария получения прогресса пользователя.
+ */
 class GetStatisticsUseCaseTest {
 
     @Test

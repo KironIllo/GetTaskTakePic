@@ -13,6 +13,14 @@ import com.kironillo.presentation.navigation.AppNavGraph
 import com.kironillo.presentation.ui.adaptive.ProvideWindowSizeClass
 import com.kironillo.presentation.viewmodel.ThemeViewModel
 
+/**
+ * Корневой Composable приложения.
+ *
+ * Применяет выбранную тему, настраивает цвет системных панелей и передаёт
+ * управление навигационному графу.
+ *
+ * @param themeViewModel ViewModel выбранного режима темы.
+ */
 @Composable
 fun GeTaTaPiApp(themeViewModel: ThemeViewModel = hiltViewModel()) {
     val mode by themeViewModel.themeMode.collectAsState()

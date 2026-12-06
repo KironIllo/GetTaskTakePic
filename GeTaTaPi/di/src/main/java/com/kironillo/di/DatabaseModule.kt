@@ -11,10 +11,19 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
+/**
+ * Hilt-модуль локальной базы данных Room.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
 
+    /**
+     * Создаёт базу данных приложения с миграциями.
+     *
+     * @param context Контекст приложения.
+     * @return База данных Room.
+     */
     @Provides
     @Singleton
     fun provideAppDatabase(
@@ -29,6 +38,12 @@ object DatabaseModule {
             .build()
     }
 
+    /**
+     * Предоставляет DAO заданий.
+     *
+     * @param database База данных приложения.
+     * @return DAO заданий.
+     */
     @Provides
     @Singleton
     fun provideTaskDao(

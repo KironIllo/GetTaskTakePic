@@ -7,6 +7,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * Тесты маппинга DTO статуса и истории отправок в доменные модели.
+ */
 class SubmissionMapperTest {
 
     @Test

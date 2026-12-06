@@ -7,6 +7,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
+/**
+ * Простая in-memory реализация [DataStore] для тестов настроек.
+ *
+ * @property initialPreferences Начальные значения Preferences.
+ */
 class FakePreferencesDataStore(
     initialPreferences: Preferences = emptyPreferences(),
 ) : DataStore<Preferences> {

@@ -11,6 +11,9 @@ import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
+/**
+ * Тесты сценария проверки фотографии: успешный ответ и преобразование ошибок.
+ */
 class CheckPhotoUseCaseTest {
     @Test
     fun `invoke returns answer when photo is checked`() = runBlocking {

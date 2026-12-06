@@ -6,6 +6,11 @@ import com.kironillo.domain.model.CompletedTask
 import com.kironillo.domain.model.TaskDifficulty
 import com.kironillo.domain.model.UserStatistics
 
+/**
+ * Преобразует DTO статистики пользователя в доменную модель.
+ *
+ * @return Статистика пользователя для слоя domain.
+ */
 fun UserStatisticsDto.toDomain(): UserStatistics =
     UserStatistics(
         completedCount = completedCount,

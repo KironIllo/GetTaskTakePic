@@ -33,6 +33,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.kironillo.presentation.R
 import com.kironillo.presentation.viewmodel.ProfileViewModel
 
+/**
+ * Экран профиля пользователя с идентификатором и выходом из аккаунта.
+ *
+ * @param onBack Колбэк возврата назад.
+ * @param onSettings Переход к настройкам.
+ * @param onLoggedOut Колбэк после успешного выхода.
+ * @param viewModel ViewModel профиля.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(

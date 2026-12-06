@@ -10,6 +10,9 @@ import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
+/**
+ * Тесты сценария загрузки статистики по темам и сложности.
+ */
 class GetStatisticsUseCaseTest {
 
     @Test

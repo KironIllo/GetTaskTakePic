@@ -5,6 +5,9 @@ import com.kironillo.domain.model.TaskDifficulty
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/**
+ * Тесты маппинга DTO задания с сервера в доменную модель.
+ */
 class TaskMapperTest {
 
     @Test
