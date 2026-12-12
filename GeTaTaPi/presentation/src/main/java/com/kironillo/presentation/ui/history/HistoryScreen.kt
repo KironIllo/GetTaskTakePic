@@ -255,7 +255,7 @@ fun HistoryScreen(
                                             modifier = Modifier.height(12.dp),
                                         )
 
-                                        Text(stringResource(R.string.history_date, item.createdAt))
+                                        Text(stringResource(R.string.history_date, item.createdAt.substringBefore('.').replace('T', ' ')))
 
                                         Text(resultText(item))
 
@@ -328,10 +328,10 @@ fun HistoryScreen(
 
                     Text(stringResource(R.string.history_task, item.taskId))
 
-                    Text(stringResource(R.string.history_date, item.createdAt))
+                    Text(stringResource(R.string.history_date, item.createdAt.substringBefore('.').replace('T', ' ')))
 
                     item.checkedAt?.let {
-                        Text(stringResource(R.string.history_checked, it))
+                        Text(stringResource(R.string.history_checked, it.substringBefore('.').replace('T', ' ')))
                     }
 
                     Text(resultText(item))
