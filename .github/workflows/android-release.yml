@@ -3,12 +3,19 @@
 on:
   push:
     tags:
-      - 'v*'
-  workflow_dispatch:
+      - 'v[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
 
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: GeTaTaPi
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -19,58 +26,54 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Install Android SDK packages
+        run: |
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          "$sdk/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.1.0"
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Decode keystore
-        run: |
-          echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > release.keystore
-
-      - name: Create local.properties
-        run: |
-          cat > local.properties <<EOF
-          SUPABASE_URL=${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
-          RELEASE_STORE_FILE=../release.keystore
-          RELEASE_STORE_PASSWORD=${{ secrets.RELEASE_STORE_PASSWORD }}
-          RELEASE_KEY_ALIAS=${{ secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD=${{ secrets.RELEASE_KEY_PASSWORD }}
-          EOF
-
-      - name: Build release APK
-        run: ./gradlew assembleRelease --stacktrace
-
-      - name: Rename APK
-        run: |
-          VERSION=$(./gradlew -q printVersionName)
-          mv app/build/outputs/apk/release/app-release.apk \
-             app/build/outputs/apk/release/GeTaTaPi-${VERSION}.apk
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-apk
-          path: app/build/outputs/apk/release/*.apk
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: app/build/outputs/apk/release/*.apk
-          generate_release_notes: true
-          draft: false
-          prerelease: false
+      - name: Build signed release APK
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate QR code for release page
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
+          for name in RELEASE_KEYSTORE_BASE64 RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD SUPABASE_URL SUPABASE_ANON_KEY; do
+            if [[ -z "${!name}" ]]; then
+              echo "Missing GitHub Actions secret: $name" >&2
+              exit 1
+            fi
+          done
+          umask 077
+          export RELEASE_STORE_FILE="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$RELEASE_STORE_FILE"' EXIT
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RELEASE_STORE_FILE"
+          unset RELEASE_KEYSTORE_BASE64
+          ./gradlew :app:assembleRelease --console=plain --no-configuration-cache
+
+      - name: Verify APK and generate download QR
+        run: |
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          apk=app/build/outputs/apk/release/app-release.apk
+          "$sdk/build-tools/36.1.0/apksigner" verify "$apk"
+          mkdir -p release-assets
+          name="GeTaTaPi-${GITHUB_REF_NAME}.apk"
+          cp "$apk" "release-assets/$name"
+          sudo apt-get update
           sudo apt-get install -y qrencode
-          RELEASE_URL="https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}"
-          qrencode -o qr-release.png -s 10 "$RELEASE_URL"
+          qrencode -o release-assets/qr-release.png -s 10 \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$name"
 
-      - name: Upload QR to release
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: qr-release.png
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          files: |
+            GeTaTaPi/release-assets/GeTaTaPi-*.apk
+            GeTaTaPi/release-assets/qr-release.png
+          fail_on_unmatched_files: true
+          generate_release_notes: true

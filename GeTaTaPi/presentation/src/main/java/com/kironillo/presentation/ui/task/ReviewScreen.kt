@@ -1,8 +1,14 @@
 package com.kironillo.presentation.ui.task
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,10 +37,8 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -70,13 +74,13 @@ fun ReviewScreen(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
-    val haptic = LocalHapticFeedback.current
-    val passed = (uiState as? ReviewUiState.Success)?.result?.passed == true
+    val result = (uiState as? ReviewUiState.Success)?.result
+    val passed = result?.passed == true
     val photoReadError = stringResource(R.string.review_photo_read_error)
     val genericError = stringResource(R.string.review_generic_error)
 
-    LaunchedEffect(passed) {
-        if (passed) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+    LaunchedEffect(result) {
+        if (result != null) vibrateForResult(context, passed)
     }
 
     val photoResult by produceState<Result<Bitmap>?>(
@@ -285,5 +289,31 @@ fun ReviewScreen(
                 )
             }
         }
+    }
+}
+
+@Suppress("DEPRECATION")
+private fun vibrateForResult(
+    context: Context,
+    passed: Boolean,
+) {
+    val vibrator =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else {
+            context.getSystemService(Vibrator::class.java)
+        } ?: return
+    if (!vibrator.hasVibrator()) return
+
+    val effect =
+        if (passed) {
+            VibrationEffect.createOneShot(45, 90)
+        } else {
+            VibrationEffect.createWaveform(longArrayOf(0, 95, 70, 95), intArrayOf(0, 230, 0, 230), -1)
+        }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))
+    } else {
+        vibrator.vibrate(effect)
     }
 }

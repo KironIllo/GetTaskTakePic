@@ -50,7 +50,7 @@ fun CelebrationOverlay(modifier: Modifier = Modifier) {
                     x = random.nextFloat(),
                     drift = (random.nextFloat() - 0.5f) * 0.22f,
                     delay = random.nextFloat() * 0.55f,
-                    size = 5f + random.nextFloat() * 7f,
+                    size = 9f + random.nextFloat() * 11f,
                     rotation = random.nextFloat() * 360f,
                     color = palette[index % palette.size],
                 )

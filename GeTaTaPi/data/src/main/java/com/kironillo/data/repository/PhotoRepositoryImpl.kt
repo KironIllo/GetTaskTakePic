@@ -16,7 +16,7 @@ import com.kironillo.domain.result.DomainException
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
@@ -42,6 +42,9 @@ class PhotoRepositoryImpl @Inject constructor(
     private val errorHandler: NetworkErrorHandler,
     @param:Named("supabaseUrl") private val supabaseUrl: String,
 ) : PhotoRepository {
+    private val uploadPhotos = UploadPhotoCache(context)
+    private val pendingPhotos = java.util.concurrent.ConcurrentHashMap<String, java.io.File>()
+
 
     /**
      * Загружает фотографию в хранилище и создаёт отправку на проверку.
@@ -73,44 +76,12 @@ class PhotoRepositoryImpl @Inject constructor(
         val userId = authSessionDataStore.getUserId()
             ?: throw IllegalStateException("Пользователь не авторизован")
 
-        val uri = Uri.parse(photoPath)
-
-        val mimeType = context.contentResolver.getType(uri)
-            ?: when (uri.lastPathSegment?.substringAfterLast('.', "")) {
-                "png" -> "image/png"
-                "webp" -> "image/webp"
-                else -> "image/jpeg"
-            }
-
-        require(mimeType in SUPPORTED_MIME_TYPES) {
-            "Формат фотографии не поддерживается"
-        }
-
-        val extension = when (mimeType) {
-            "image/png" -> "png"
-            "image/webp" -> "webp"
-            else -> "jpg"
-        }
-
-        val photoBytes = context.contentResolver
-            .openInputStream(uri)
-            ?.use { it.readBytes() }
-            ?: throw IllegalStateException("Не удалось прочитать фотографию")
-
-        require(photoBytes.isNotEmpty()) {
-            "Фотография пустая"
-        }
-
-        require(photoBytes.size <= MAX_PHOTO_SIZE) {
-            "Размер фотографии превышает 10 МБ"
-        }
-
-        val storagePath = "$userId/$taskId/$idempotencyKey.$extension"
-
+        val jpeg = uploadPhotos.prepare(Uri.parse(photoPath))
+        val storagePath = "$userId/$taskId/$idempotencyKey.jpg"
         val uploadResponse = storageApi.uploadPhoto(
             path = storagePath,
-            contentType = mimeType,
-            body = photoBytes.toRequestBody(mimeType.toMediaType()),
+            contentType = "image/jpeg",
+            body = jpeg.asRequestBody("image/jpeg".toMediaType()),
         )
 
         if (!uploadResponse.isSuccessful) {
@@ -127,6 +98,7 @@ class PhotoRepositoryImpl @Inject constructor(
             ),
         )
 
+        pendingPhotos[submission.id] = jpeg
         return submission.id
     }
 
@@ -139,7 +111,13 @@ class PhotoRepositoryImpl @Inject constructor(
     override suspend fun getSubmissionStatus(
         submissionId: String,
     ): SubmissionResult = mapNetworkErrors {
-        submissionApi.getSubmission(submissionId).toDomain()
+        val result = submissionApi.getSubmission(submissionId).toDomain()
+        if (result.status.equals("completed", ignoreCase = true)) {
+            pendingPhotos.remove(submissionId)?.let { uploadPhotos.discard(it) }
+        } else if (result.status.equals("failed", ignoreCase = true)) {
+            pendingPhotos.remove(submissionId)
+        }
+        result
     }
 
     /**
@@ -231,14 +209,4 @@ class PhotoRepositoryImpl @Inject constructor(
         } catch (exception: IOException) {
             throw DomainException(errorHandler.mapError(exception))
         }
-
-    private companion object {
-        const val MAX_PHOTO_SIZE = 10 * 1024 * 1024
-
-        val SUPPORTED_MIME_TYPES = setOf(
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-        )
-    }
 }

@@ -103,6 +103,28 @@ GeTaTaPi превращает прогулку в игру: выбранная �
 - [x] Обработка ошибок
 
 
-- [ ] Потом допишу
+[![Android CI](https://github.com/KironIllo/GetTaskTakePic/actions/workflows/android-build.yml/badge.svg)](https://github.com/KironIllo/GetTaskTakePic/actions/workflows/android-build.yml) [![Kover: domain 86.5%, presentation 65.1%](https://img.shields.io/badge/Kover-domain%2086.5%25%20%7C%20presentation%2065.1%25-brightgreen)](docs/25-app-testing.docx)
+
+## Скачать и установить
+
+[Скачать APK v1.0](https://github.com/KironIllo/GetTaskTakePic/releases/download/v1.0/GeTaTaPi-v1.0.apk) · [Страница релиза и QR-код](https://github.com/KironIllo/GetTaskTakePic/releases/tag/v1.0) · [История изменений](CHANGELOG.md)
+
+Понадобится Android 8.0 (API 26) или новее. Откройте скачанный APK и при необходимости разрешите установку из выбранного источника. Для входа, получения заданий и проверки фото нужен интернет.
+
+## Скриншоты
+
+<img src="docs/23-phone-portrait.png" alt="Главный экран: выбор темы и сложности" width="240"> <img src="docs/23-task-portrait.png" alt="Карточка задания и выбор фото" width="240">
+
+## Запуск из исходников
+
+Откройте `GeTaTaPi` в Android Studio с JDK 17 и Android SDK 37.0. В `GeTaTaPi/local.properties` укажите `SUPABASE_URL` и клиентский `SUPABASE_ANON_KEY` своего проекта Supabase. Конфигурацию сервера см. в [документации](docs/08-backend.docx). Ключ провайдера ИИ остаётся на сервере.
+
+```bash
+cd GeTaTaPi
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+В Windows используйте `gradlew.bat`. Отчёт о тестировании и исходные цифры бейджа покрытия: [практики 25–27](docs/25-app-testing.docx), [баг-репорты](docs/bug-reports.md).
 
 ---

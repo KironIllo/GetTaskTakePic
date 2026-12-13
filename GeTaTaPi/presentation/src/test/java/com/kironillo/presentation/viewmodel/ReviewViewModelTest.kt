@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -30,6 +31,24 @@ import org.junit.Test
 class ReviewViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
+
+    @Test
+    fun `retry after network failure reuses idempotency key`() =
+        runTest {
+            val repository = FakePhotoRepository(submitError = java.io.IOException("Connection lost"))
+            val viewModel = createViewModel(repository)
+            val photo = "file:///photo.jpg"
+            viewModel.submitPhoto("task-1", photo)
+            advanceUntilIdle()
+            assertTrue(viewModel.uiState.value is ReviewUiState.Error)
+
+            repository.submitError = null
+            viewModel.submitPhoto("task-1", photo)
+            advanceUntilIdle()
+            assertEquals(2, repository.submittedPhotos.size)
+            assertEquals(repository.submittedPhotos[0], repository.submittedPhotos[1])
+            assertTrue(viewModel.uiState.value is ReviewUiState.Success)
+        }
 
     @Test
     fun `successful submission exposes result and streak`() =

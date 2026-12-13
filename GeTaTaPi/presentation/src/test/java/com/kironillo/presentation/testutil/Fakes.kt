@@ -133,8 +133,8 @@ internal class FakePhotoRepository(
         latitude: Double?,
         longitude: Double?,
     ): String {
-        submitError?.let { throw it }
         submittedPhotos += SubmittedPhoto(taskId, photoPath, idempotencyKey, latitude, longitude)
+        submitError?.let { throw it }
         return submittedId
     }
 

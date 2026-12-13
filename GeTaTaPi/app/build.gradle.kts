@@ -8,14 +8,13 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
-val localProperties = Properties().apply {
-    val file = rootProject.file("local.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
-}
+val localProperties =
+    Properties().apply {
+        val file = rootProject.file("local.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
 
-fun secret(key: String): String =
-    localProperties.getProperty(key) ?: System.getenv(key) ?: ""
-
+fun secret(key: String): String = localProperties.getProperty(key) ?: System.getenv(key) ?: ""
 
 android {
     namespace = "com.kironillo.getatapi"
@@ -40,7 +39,6 @@ android {
         )
         buildConfigField("String", "SUPABASE_URL", "\"${secret("SUPABASE_URL")}\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${secret("SUPABASE_ANON_KEY")}\"")
-
     }
     signingConfigs {
         create("release") {
