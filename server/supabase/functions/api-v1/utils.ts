@@ -1,4 +1,4 @@
-﻿export type ApiError = {
+export type ApiError = {
   code: string;
   message: string;
   details?: Array<{ field: string; reason: string }>;

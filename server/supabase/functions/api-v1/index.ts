@@ -50,13 +50,31 @@ function parseModelJson(content: unknown): { passed: boolean; feedback: string; 
   };
 }
 
-const TASK_TEXT_MODEL_DEFAULT = "google/gemma-4-26b-a4b-it:free";
+const TASK_TEXT_MODEL_DEFAULT = "meta/muse-ember-1.1:free";
 
 const DIFFICULTY_GUIDE: Record<string, string> = {
   easy: "Подойдёт простой, хорошо заметный объект, который легко найти рядом с домом или на улице.",
   medium: "Подойдёт необычный объект, деталь или ракурс, который требует внимания к окружению.",
   hard: "Подойдёт сцена из нескольких элементов, где важны композиция, свет и детали.",
 };
+
+function getSeasonContext(): string {
+  const month = new Date().getUTCMonth() + 1;
+
+  if ([12, 1, 2].includes(month)) {
+    return "Зима. Учитывай короткий световой день, зимнее освещение, холодную погоду и изменения городской среды. Подходят как природные, так и городские сюжеты. Не предполагай обязательное наличие снега или инея.";
+  }
+
+  if ([3, 4, 5].includes(month)) {
+    return "Весна. Учитывай пробуждение природы, изменение освещения, погоды и окружающей среды. Можно использовать природные и городские сезонные детали, но не ограничивай задания цветами и деревьями.";
+  }
+
+  if ([6, 7, 8].includes(month)) {
+    return "Лето. Учитывай длинный световой день, яркое освещение, активность городской среды и природу. Используй разнообразные сюжеты, не ограничиваясь цветами, зеленью и солнцем.";
+  }
+
+  return "Осень. Учитывай изменение природы, освещения, погоды и городской среды. Можно использовать сезонные детали, архитектуру, предметы и повседневные сцены. Не ограничивай задания листьями и листопадом.";
+}
 
 // Generates a concrete photo task with the same OpenRouter account used for photo checks.
 // Returns null on any failure so task creation can fall back to a static prompt.
@@ -70,6 +88,7 @@ async function generateTaskPrompt(
   const timeout = setTimeout(() => controller.abort(), 20_000);
 
   try {
+    const seasonContext = getSeasonContext();
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       signal: controller.signal,
@@ -81,14 +100,17 @@ async function generateTaskPrompt(
       body: JSON.stringify({
         model,
         temperature: 0.9,
-        max_tokens: 180,
-        reasoning: { effort: "none" },
+        max_tokens: 768,
+        reasoning: { effort: "minimal" },
         messages: [{
           role: "user",
           content: [
             "Ты придумываешь задания для фотоквеста.",
             `Тема: «${topicTitle}». Сложность: ${difficulty}.`,
             DIFFICULTY_GUIDE[difficulty] ?? DIFFICULTY_GUIDE.easy,
+            `Текущее время года: ${seasonContext}`,
+            "Подбирай задание с учётом сезона и сезонных объектов.",
+            "Не упускай сезонные объекты, также учитывай обычные объекты, доступные круглый год. Не предполагай наличие снега, дождя, цветов или других погодных условий без необходимости.",
             "Придумай одно конкретное задание: назови конкретный объект, деталь или сцену, которую нужно сфотографировать.",
             "Не используй общие фразы вроде «интересный объект» и не повторяй формулировку темы.",
             "Задание должно быть выполнимо с обычным телефоном без специального реквизита.",
@@ -213,7 +235,7 @@ async function processSubmission(submissionId: string) {
         body: JSON.stringify({
           model,
           temperature: 0.1,
-          max_tokens: 800,
+          max_tokens: 1300,
           messages: [{
             role: "user",
             content: [
